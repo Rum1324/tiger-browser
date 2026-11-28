@@ -4,6 +4,7 @@ import { PanelShell } from '../ui/panel/PanelShell'
 import { ItemDetail } from '../ui/screens/ItemDetail'
 import { NewTab } from '../ui/screens/NewTab'
 import { PageMessage } from '../ui/screens/PageMessage'
+import { SpaceHome } from '../ui/screens/SpaceHome'
 import { Sidebar } from '../ui/sidebar/Sidebar'
 import { PageCard } from '../ui/stage/PageCard'
 import { Toolbar } from '../ui/toolbar/Toolbar'
@@ -30,7 +31,7 @@ export const regionContent: {
 
 /** Surfaces that replace the page card. `page` has none: the page view is placed there instead. */
 export const surfaceScreens: Record<Exclude<SurfaceName, 'page'>, ComponentType> = {
-  'space-home': SurfacePlaceholder,
+  'space-home': SpaceHome,
   settings: SurfacePlaceholder,
   item: ItemDetail,
   'new-tab': NewTab,

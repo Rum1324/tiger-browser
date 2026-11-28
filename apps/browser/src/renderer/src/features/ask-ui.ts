@@ -7,7 +7,8 @@ import type { ExportStatus } from './export'
  * 10.9: it stays until the panel closes or another export starts).
  */
 export interface AskUiState {
-  ledgerFolded: boolean
+  /** The member's choice; null: expanded until the first question, folded after it (5.4). */
+  ledgerFolded: boolean | null
   exportStatus: ExportStatus
   /** The answer the export status belongs to. */
   exportMessageId: string | null
@@ -17,7 +18,7 @@ export type AskUiModel = WritableStore<AskUiState>
 
 export function createAskUi(): AskUiModel {
   return createStore<AskUiState>({
-    ledgerFolded: false,
+    ledgerFolded: null,
     exportStatus: { state: 'idle' },
     exportMessageId: null,
   })

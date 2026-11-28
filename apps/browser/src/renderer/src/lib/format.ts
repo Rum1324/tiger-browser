@@ -71,3 +71,19 @@ export function hostOf(url: string): string {
     return url
   }
 }
+
+/**
+ * A day separator in a thread: `今日11月26日（木）`, `11月25日（水）`; English `Today, Nov 26`. No typed
+ * space next to Japanese (15.4 item 22).
+ */
+export function formatDay(iso: string, now: number, locale: Locale): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const today = dayKey(d) === dayKey(new Date(now))
+  if (locale === 'ja') {
+    const w = '日月火水木金土'[d.getDay()]
+    return `${today ? '今日' : ''}${d.getMonth() + 1}月${d.getDate()}日（${w}）`
+  }
+  const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' })
+  return today ? `Today, ${date}` : date
+}

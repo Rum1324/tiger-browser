@@ -162,7 +162,17 @@ export function useAskPanel(): AskPanelView {
         client.threads.store.setState({ privateThreadId: null })
       },
     }),
-    [view, open, sharedCount, attachmentCount, drafts, unconfirmed, privateThreadId, client, layout],
+    [
+      view,
+      open,
+      sharedCount,
+      attachmentCount,
+      drafts,
+      unconfirmed,
+      privateThreadId,
+      client,
+      layout,
+    ],
   )
 }
 

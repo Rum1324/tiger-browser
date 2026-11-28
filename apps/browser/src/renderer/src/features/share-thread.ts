@@ -9,7 +9,10 @@ import { useMemo } from 'react'
 import { useServices } from '../app/context'
 import type { Notice } from '../i18n'
 import { useStore } from '../lib/store'
+import { stageModal } from '../overlay/anchors'
 import type { OverlayHost } from '../overlay/host'
+import { type SpaceRef, spaceRef } from './page-share'
+import { type ShareAudience, shareAudience } from './share'
 
 /**
  * Sharing the private ask thread with the Space as a NEW Space thread. Every question that had a
@@ -22,6 +25,8 @@ export type ShareThreadView =
   | {
       phase: 'deciding'
       threadId: string
+      /** Every message of the private thread, in order (left-out ones are drawn collapsed). */
+      messages: Message[]
       questions: AttachedQuestion[]
       excluded: string[]
       /** Exactly the messages that would be copied, in order. */
@@ -48,6 +53,7 @@ export function shareThreadView(s: ShareThreadState, preview: () => Message[]): 
       return {
         phase: 'deciding',
         threadId: s.threadId,
+        messages: s.messages,
         questions: s.questions,
         excluded: [...s.excluded],
         preview: preview(),
@@ -60,6 +66,17 @@ export function shareThreadView(s: ShareThreadState, preview: () => Message[]): 
     case 'error':
       return { phase: 'error', error: { key: shareThreadFailureKey(s.failure) } }
   }
+}
+
+/**
+ * The thread sheet's props (17, 17b): the flow, the last decisions (kept on screen while sending
+ * and after an error, when nothing can be changed), where it goes and who can read it.
+ */
+export interface ShareThreadSheetProps {
+  view: ShareThreadView
+  last: Extract<ShareThreadView, { phase: 'deciding' }> | null
+  space: SpaceRef | null
+  audience: ShareAudience
 }
 
 export interface ShareThreadActions {
@@ -98,29 +115,42 @@ export function shareThreadActions(client: TigerClient, overlay: OverlayHost): S
     confirm: () => flow.confirm(),
     cancel: () => flow.cancel(),
     async present(threadId) {
-      const view = () => shareThreadView(flow.store.getState(), () => flow.preview())
+      let last: Extract<ShareThreadView, { phase: 'deciding' }> | null = null
+      const props = (): ShareThreadSheetProps => {
+        const view = shareThreadView(flow.store.getState(), () => flow.preview())
+        if (view.phase === 'deciding') last = view
+        const sp = client.spaces.store.getState()
+        const space = sp.list.find((x) => x.id === sp.currentSpaceId) ?? null
+        return {
+          view,
+          last,
+          space: space ? spaceRef(space) : null,
+          audience: shareAudience(client, space?.id ?? null),
+        }
+      }
       const started = begin(threadId)
-      const handle = overlay.open(
-        'share-thread',
-        view(),
-        { mode: 'modal' },
-        {
-          onEvent(e) {
-            if (e.type === 'decide') flow.decide(e.questionId, e.decision)
-            else if (e.type === 'exclude') flow.setExcluded(e.messageId, e.excluded)
-            else if (e.type === 'confirm') void flow.confirm()
-            else handle.close('closed')
-          },
+      const spaceId = client.spaces.store.getState().currentSpaceId
+      if (spaceId && client.spaces.store.getState().detail?.spaceId !== spaceId)
+        void client.spaces.loadDetail(spaceId).catch(() => {})
+      const handle = overlay.open('share-thread', props(), stageModal(), {
+        onEvent(e) {
+          if (e.type === 'decide') flow.decide(e.questionId, e.decision)
+          else if (e.type === 'exclude') flow.setExcluded(e.messageId, e.excluded)
+          else if (e.type === 'confirm') void flow.confirm()
+          else handle.close('closed')
         },
-      )
-      const off = flow.store.subscribe(() => {
-        const v = view()
-        handle.update(v)
-        if (v.phase === 'done') handle.close('closed')
       })
+      const offs = [
+        flow.store.subscribe(() => {
+          const p = props()
+          handle.update(p)
+          if (p.view.phase === 'done') handle.close('closed')
+        }),
+        client.spaces.store.subscribe(() => handle.update(props())),
+      ]
       await started
       await handle.outcome
-      off()
+      for (const off of offs) off()
       const end = flow.store.getState()
       if (end.phase === 'done') return end.thread
       if (end.phase !== 'sending') flow.cancel()

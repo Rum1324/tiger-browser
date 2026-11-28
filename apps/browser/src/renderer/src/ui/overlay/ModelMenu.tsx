@@ -39,14 +39,16 @@ export function ModelMenu() {
   const t = useOverlayT()
   const api = useOverlaySurface('model-picker')
   const { models, selected, defaultRef } = api.props
-  const ref = useRef<HTMLElement>(null)
+  const ref = useRef<HTMLDivElement>(null)
   const current = selected ?? defaultRef
   useEffect(() => {
     const on = ref.current?.querySelector<HTMLElement>('.model-row.is-on:not(:disabled)')
     ;(on ?? ref.current?.querySelector<HTMLElement>('.model-row:not(:disabled)'))?.focus()
   }, [])
-  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
-    const rows = [...(ref.current?.querySelectorAll<HTMLElement>('.model-row:not(:disabled)') ?? [])]
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const rows = [
+      ...(ref.current?.querySelectorAll<HTMLElement>('.model-row:not(:disabled)') ?? []),
+    ]
     const i = rows.indexOf(document.activeElement as HTMLElement)
     const go = (n: number) => {
       e.preventDefault()
@@ -59,7 +61,7 @@ export function ModelMenu() {
     else if (e.key === 'Tab') api.dismiss('closed')
   }
   return (
-    <section
+    <div
       ref={ref}
       className="menu menu--models"
       role="menu"
@@ -67,6 +69,7 @@ export function ModelMenu() {
       onKeyDown={onKeyDown}
     >
       {modelGroups(models).map((g) => (
+        // biome-ignore lint/a11y/useSemanticElements: a group of menu items (ARIA menu pattern), not a form fieldset
         <div role="group" aria-label={g.company ?? t('models.local')} key={g.provider}>
           <header className={g.available ? 'model-head' : 'model-head is-off'}>
             <b>{g.company ?? t('models.local')}</b>
@@ -93,7 +96,9 @@ export function ModelMenu() {
               >
                 <span className="model-check">{on ? <Icon name="check" size={14} /> : null}</span>
                 <span className="model-name">{m.label}</span>
-                {same(m, defaultRef) ? <span className="model-def">{t('models.default')}</span> : null}
+                {same(m, defaultRef) ? (
+                  <span className="model-def">{t('models.default')}</span>
+                ) : null}
                 <span className="model-tier">{t(`models.tier.${m.tier}`)}</span>
               </button>
             )
@@ -104,6 +109,6 @@ export function ModelMenu() {
         <span>{t('models.nextOnly')}</span>
         <LinkButton onClick={() => api.resolve('default')}>{t('models.changeDefault')}</LinkButton>
       </footer>
-    </section>
+    </div>
   )
 }

@@ -13,10 +13,12 @@ export interface ComposerProps {
   /** Attach chips above the text. */
   chips?: ReactNode
   /** The model control: label and opener; omitted where no model answers. */
-  model?: { label: string; onOpen(): void } | null
+  model?: { label: string; open?: boolean; onOpen(): void } | null
   /** The send control's label: 「Anthropicに送信」, 「投稿」. */
   sendLabel: string
   canSend: boolean
+  /** Drawn ready although the field may be empty (an empty send does nothing). */
+  armed?: boolean
   onSend(): void
   /** An answer streams: the send control becomes 「止める」. */
   streaming?: boolean
@@ -42,6 +44,7 @@ export function Composer({
   model,
   sendLabel,
   canSend,
+  armed = canSend,
   onSend,
   streaming,
   canStop,
@@ -82,8 +85,9 @@ export function Composer({
           {model ? (
             <button
               type="button"
-              className="model-btn"
+              className={model.open ? 'model-btn is-open' : 'model-btn'}
               aria-haspopup="menu"
+              aria-expanded={!!model.open}
               aria-label={t('models.menuLabel')}
               data-overlay-anchor="model"
               onClick={model.onOpen}
@@ -107,11 +111,11 @@ export function Composer({
             <button
               type="button"
               className="btn btn--sm btn--ink send"
-              disabled={!canSend}
+              disabled={!armed}
               onClick={onSend}
             >
               {sendLabel}
-              {canSend ? <Keys keys={['return']} /> : null}
+              {armed ? <Keys keys={['return']} /> : null}
             </button>
           )}
         </div>

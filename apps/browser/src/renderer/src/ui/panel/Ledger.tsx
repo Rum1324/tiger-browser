@@ -1,29 +1,10 @@
-import type { Space } from '@tiger/shared'
+import type { CaptureBlockReason } from '@tiger/shared'
 import { useT } from '../../app/context'
+import type { AskLedgerView } from '../../features/ask-ledger'
 import { formatTime } from '../../lib/format'
-import type { PageShareState } from '../../features/page-share'
 import { Button, IconButton } from '../components/Button'
 import { Seal, sealChar } from '../components/Seal'
 import { Icon } from '../icons/Icon'
-
-export interface LedgerProps {
-  space: Space | null
-  folded: boolean
-  onFold(folded: boolean): void
-  sharedCount: number
-  /** How many members shared what the Space holds. */
-  sharers: number
-  /** The active tab's page. */
-  page: PageShareState
-  /** When the attached copy of this page was read (ExtractedPage.capturedAt). */
-  attachedAt: string | null
-  attachmentCount: number
-  /** Tabs of this window other than the active one: never read. */
-  otherTabs: number
-  onOpenShared(): void
-  onAttach(): void
-  onDetach(): void
-}
 
 /**
  * What the AI reads for the next question (DESIGN.md 5.4, C-M6, 15.1 item 6). Expanded: a header
@@ -31,7 +12,7 @@ export interface LedgerProps {
  * question: one line with the counts. The row for the current page uses the outline document glyph;
  * the dashed square appears only when the page is attached.
  */
-export function Ledger(p: LedgerProps) {
+export function Ledger({ view: p }: { view: AskLedgerView }) {
   const t = useT()
   const label = t('ask.ledger.title')
   const seal = (size: 16 | 20) =>
@@ -43,8 +24,9 @@ export function Ledger(p: LedgerProps) {
           type="button"
           className="ledger-row"
           aria-expanded={false}
+          aria-label={`${label}：${t('ask.ledger.unfold')}`}
           data-testid="ledger-fold"
-          onClick={() => p.onFold(false)}
+          onClick={() => p.setFolded(false)}
         >
           <span className="ledger-sum">
             {t('ask.ledger.sum')}
@@ -74,10 +56,10 @@ export function Ledger(p: LedgerProps) {
           label={t('ask.ledger.fold')}
           aria-expanded
           data-testid="ledger-fold"
-          onClick={() => p.onFold(true)}
+          onClick={() => p.setFolded(true)}
         />
       </header>
-      <button type="button" className="ledger-row" onClick={p.onOpenShared}>
+      <button type="button" className="ledger-row" onClick={p.openShared}>
         <span className="ledger-ico">{seal(20)}</span>
         <span className="ledger-what">
           <b>{t('ask.ledger.shared', { count: p.sharedCount })}</b>
@@ -85,7 +67,7 @@ export function Ledger(p: LedgerProps) {
         <span className="ledger-note">{t('ask.ledger.sharers', { count: p.sharers })}</span>
         <Icon name="chevRight" size={14} />
       </button>
-      <PageRow {...p} />
+      <PageRow p={p} />
       <div className="ledger-row ledger-row--off">
         <span className="ledger-ico">
           <Icon name="laptop" />
@@ -97,10 +79,9 @@ export function Ledger(p: LedgerProps) {
   )
 }
 
-function PageRow(p: LedgerProps) {
+function PageRow({ p }: { p: AskLedgerView }) {
   const t = useT()
   const page = p.page
-  const what = t('ask.ledger.page')
   if (page.attached)
     return (
       <div className="ledger-row ledger-row--attached">
@@ -108,27 +89,27 @@ function PageRow(p: LedgerProps) {
           <Icon name="frame" />
         </span>
         <span className="ledger-what">
-          <b>{t('ask.ledger.pageAttached')}</b>
+          <b>{t('ask.ledger.pageAttached', { title: p.pageTitle })}</b>
         </span>
         <span className="ledger-note">
           {p.attachedAt
             ? t('ask.ledger.readAt', { time: formatTime(p.attachedAt) })
             : t('ask.ledger.thisQuestionOnly')}
         </span>
-        <Button size="sm" variant="quiet" onClick={p.onDetach}>
+        <Button size="sm" variant="quiet" onClick={p.detach}>
           {t('ask.ledger.detach')}
         </Button>
       </div>
     )
-  const row = (note: string, opts: { off?: boolean; icon?: 'doc' | 'lock'; button?: boolean }) => (
+  const row = (note: string, opts: { off?: boolean; lock?: boolean; button?: boolean } = {}) => (
     <div className={opts.off ? 'ledger-row ledger-row--off' : 'ledger-row'}>
       <span className="ledger-ico">
-        <Icon name={opts.icon ?? 'doc'} />
+        <Icon name={opts.lock ? 'lock' : 'doc'} />
       </span>
-      <span className="ledger-what">{what}</span>
+      <span className="ledger-what">{t('ask.ledger.page')}</span>
       <span className="ledger-note">{note}</span>
       {opts.button ? (
-        <Button size="sm" variant="line" onClick={p.onAttach}>
+        <Button size="sm" variant="line" onClick={p.attach}>
           {t('ask.ledger.attach')}
         </Button>
       ) : null}
@@ -137,22 +118,26 @@ function PageRow(p: LedgerProps) {
   switch (page.state) {
     case 'fresh':
     case 'just-shared':
-      return row(t('ask.ledger.fresh'), {})
+      return row(t('ask.ledger.fresh'))
     case 'stale':
       return row(t('ask.ledger.stale'), { button: true })
     case 'local':
+      return row(t('ask.ledger.notAttached'), { button: page.canShare })
     case 'elsewhere':
-      return row(t('ask.ledger.notAttached'), { button: page.state === 'elsewhere' || page.canShare })
+      return row(t('ask.ledger.notAttached'), { button: true })
     case 'blocked':
-      return row(page.reason ? t(`blocked.${page.reason}`) : t('pageState.blocked'), {
-        off: true,
-        icon: 'lock',
-      })
+      return row(blockedNote(t, page.reason), { off: true, lock: true })
     case 'pending':
       return row(t('pageState.pending'), { off: true })
     case 'error':
-      return row(t('pageState.unknown'), { off: true })
+      return row(t('pageState.error'), { off: true })
+    case 'private':
+      return row(t('pageState.privateNote'), { off: true, lock: true })
     default:
       return row(t('ask.ledger.noPage'), { off: true })
   }
+}
+
+function blockedNote(t: ReturnType<typeof useT>, reason: CaptureBlockReason | null): string {
+  return reason ? t(`capture.reason.${reason}`) : t('pageState.blocked')
 }

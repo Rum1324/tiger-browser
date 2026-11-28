@@ -101,6 +101,9 @@ export function OverlayRoot({
       // The ground takes the click: closing the menu is all it does.
       e.preventDefault()
       e.stopPropagation()
+      // The thread sheet holds choices that a stray click would lose (DESIGN.md 11.10): its scrim
+      // takes the click and does nothing.
+      if (current.surface === 'share-thread') return
       guest.dismiss(id, 'outside')
     }
     // Switching to another app closes a menu or popover, as native menus do.

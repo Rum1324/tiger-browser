@@ -9,7 +9,7 @@ import type { PaletteChoice } from '../app/commands'
 import type { AttachSheetEvent, AttachView } from '../features/attach'
 import type { PaletteProps } from '../features/palette'
 import type { ShareSheetEvent, ShareSheetProps } from '../features/share'
-import type { ShareThreadEvent, ShareThreadView } from '../features/share-thread'
+import type { ShareThreadEvent, ShareThreadSheetProps } from '../features/share-thread'
 import type { UnshareEvent, UnshareProps } from '../features/unshare'
 import type { Notice } from '../i18n'
 
@@ -72,7 +72,7 @@ export interface OverlaySurfaceMap {
   confirm: { props: ConfirmProps; result: true; event: never }
   share: { props: ShareSheetProps; result: never; event: ShareSheetEvent }
   attach: { props: AttachView; result: never; event: AttachSheetEvent }
-  'share-thread': { props: ShareThreadView; result: never; event: ShareThreadEvent }
+  'share-thread': { props: ShareThreadSheetProps; result: never; event: ShareThreadEvent }
   permission: {
     props: { request: PermissionRequest; canRemember: boolean }
     result: { allow: boolean; remember: boolean }

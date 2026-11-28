@@ -23,7 +23,7 @@ function chip(tk: Inline, ctx: Ctx, key: string): ReactNode {
       n={tk.n}
       gone={gone}
       label={ctx.t(gone ? 'ask.citationGone' : 'ask.citation', { n: tk.n })}
-      onOpen={c && c.available && ctx.onCite ? () => ctx.onCite?.(c) : undefined}
+      onOpen={c?.available && ctx.onCite ? () => ctx.onCite?.(c) : undefined}
     />
   )
 }
@@ -167,16 +167,36 @@ export interface AnswerProps {
   className?: string
 }
 
-/** An answer in the Space's voice (Mincho, ragged-right), with its citation chips. */
-export function Answer({ text, citations, onCite, caret, className }: AnswerProps) {
-  const t = useT()
+/**
+ * An answer in the Space's voice (Mincho, ragged-right per DESIGN.md 15.4 item 19), with its
+ * citation chips. `t` is passed so the overlay view (the thread sheet) can draw answers too.
+ */
+export function AnswerBody({
+  t,
+  text,
+  citations,
+  onCite,
+  caret,
+  className,
+}: AnswerProps & { t: Translate }) {
   const blocks = parseAnswer(text)
   const ctx: Ctx = { t, citations, onCite }
   const mark = caret ? <span className="caret" aria-hidden="true" /> : null
-  if (!blocks.length) return caret ? <Voice className={className}><p>{mark}</p></Voice> : null
+  if (!blocks.length)
+    return caret ? (
+      <Voice className={className}>
+        <p>{mark}</p>
+      </Voice>
+    ) : null
   return (
     <Voice className={className}>
       {blocks.map((b, i) => renderBlock(b, ctx, i, i === blocks.length - 1 ? mark : null))}
     </Voice>
   )
+}
+
+/** An answer in the main view (the panel, the Space thread). */
+export function Answer(props: AnswerProps) {
+  const t = useT()
+  return <AnswerBody t={t} {...props} />
 }

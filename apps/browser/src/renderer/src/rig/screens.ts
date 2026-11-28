@@ -3,6 +3,7 @@ import type { Download } from '@tiger/shared'
 import type { UiPrefs } from '../app/prefs'
 import type { Route } from '../app/router'
 import type { AppServices } from '../app/services'
+import { putDesignThread } from '../testing/design-threads'
 import { pitchMarkdown } from '../testing/design-world'
 import type { FakeEngine, FakeTabSpec } from '../testing/fake-engine'
 import type { FixtureServer } from '../testing/fixture-server'
@@ -426,12 +427,18 @@ const askPanel = shot('02-ask-panel', {
   description: 'The private thread with a cited answer, the panel open.',
   tabs: activate('pitch'),
   panelOpen: true,
-  edit: (w) => settleAnswer(w, { status: 'complete' }),
+  edit: (w) => putDesignThread(w, 'compare'),
+  setup: async (ctx) => {
+    // 02 draws the ledger expanded and a question being typed.
+    svc(ctx).askUi.setState({ ledgerFolded: false })
+    svc(ctx).composerSeed.put('TAMを3,150億円に揃えた場合の一文を書いて')
+    await waitUntil(() => !!document.querySelector('.composer-input'))
+  },
 })
 const spaceHome = shot('04-space-home', {
   description: 'Space home: the ledger and the team thread.',
   tabs: BROWSING,
-  route: { name: 'space-home', section: 'overview' },
+  route: { name: 'space-home', section: 'items' },
 })
 const privateWindow = shot('05b-private-window', {
   description: 'A private window: no Space, no hue, no shelf, no ask button.',
@@ -442,11 +449,17 @@ const shareThread = shot('17-share-thread-confirm', {
   description: 'Sharing the private thread: the attached question is still undecided.',
   tabs: activate('pitch'),
   panelOpen: true,
-  edit: (w) => settleAnswer(w, { status: 'complete' }),
+  edit: (w) => {
+    editPitch(w)
+    putDesignThread(w, 'four')
+  },
   setup: async (ctx) => {
+    await svc(ctx).pageShare.checkStale(activeTab(ctx))
     const { shareThreadActions } = await import('../features/share-thread')
     void shareThreadActions(ctx.client, svc(ctx).overlay).present(ctx.world.ids.privateThread)
     await overlayShown(ctx, 'share-thread')
+    await waitUntil(() => ctx.client.shareThread.store.getState().phase === 'deciding')
+    ctx.client.shareThread.decide(uid(703), 'include')
   },
 })
 const settings = shot('19-settings', {
@@ -621,13 +634,17 @@ export const DESIGN_SCREENS: RigScreen[] = [
   }),
   shot('11b-citation-unavailable', {
     description: 'An answer whose cited source was unshared.',
-    tabs: activate('news'),
+    tabs: activate('pitch'),
     panelOpen: true,
     edit: (w) => {
-      settleAnswer(w, { status: 'complete' })
+      putDesignThread(w, 'compare')
       w.messages[w.ids.privateThread] = messagesOf(w).map((m) => ({
         ...m,
-        citations: m.citations.map((c) => ({ ...c, available: false })),
+        citations: m.citations.map((c) =>
+          c.n === 1
+            ? { ...c, quote: 'TAM｜国内の介護事業所向け業務ソフト｜4,800億円' }
+            : { ...c, available: false },
+        ),
       }))
     },
   }),
@@ -635,8 +652,9 @@ export const DESIGN_SCREENS: RigScreen[] = [
     description: 'The model menu, by receiving company.',
     tabs: activate('pitch'),
     panelOpen: true,
-    edit: (w) => settleAnswer(w, { status: 'complete' }),
+    edit: (w) => putDesignThread(w, 'compare'),
     setup: async (ctx) => {
+      svc(ctx).composerSeed.put('TAMを3,150億円に揃えた場合の一文を書いて')
       const { presentModelPicker } = await import('../features/presenters')
       void presentModelPicker(svc(ctx))
       await overlayShown(ctx, 'model-picker')
@@ -646,18 +664,47 @@ export const DESIGN_SCREENS: RigScreen[] = [
     description: 'An answer still streaming, with stop.',
     tabs: activate('pitch'),
     panelOpen: true,
+    edit: (w) => {
+      editPitch(w)
+      putDesignThread(w, 'attached')
+    },
+    setup: async (ctx) => {
+      await svc(ctx).pageShare.checkStale(activeTab(ctx))
+    },
   }),
   shot('13b-answer-failed', {
     description: 'An answer that failed: the budget is used up.',
     tabs: activate('pitch'),
     panelOpen: true,
-    edit: (w) => settleAnswer(w, { status: 'error', errorCode: 'budget_exceeded' }),
+    edit: (w) => {
+      putDesignThread(w, 'line', {
+        status: 'error',
+        errorCode: 'budget_exceeded',
+        content: '',
+        citations: [],
+      })
+      const fund = w.spaces[0]?.id ?? ''
+      const u = w.usage[fund]
+      if (u) w.usage[fund] = { ...u, inputTokens: 1_862_000, outputTokens: 138_000 }
+    },
   }),
   shot('13c-answer-stopped', {
     description: 'An answer the member stopped.',
     tabs: activate('pitch'),
     panelOpen: true,
-    edit: (w) => settleAnswer(w, { status: 'error', errorCode: 'ai_aborted' }),
+    edit: (w) => {
+      editPitch(w)
+      putDesignThread(w, 'attached', {
+        status: 'error',
+        errorCode: 'ai_aborted',
+        streamSeq: null,
+        content:
+          '編集中の版では、食い違いが1か所ふえます。\n\nSAM 1,150億円[A1]は、レポートの区分にある1,400億円[2]と合いません。職員50人未満の事業所だけを数えると',
+      })
+    },
+    setup: async (ctx) => {
+      await svc(ctx).pageShare.checkStale(activeTab(ctx))
+    },
   }),
   shot('14-many-tabs', {
     description: 'Forty tabs.',
@@ -776,12 +823,17 @@ export const DESIGN_SCREENS: RigScreen[] = [
     description: 'The thread sheet with every decision made.',
     tabs: activate('pitch'),
     panelOpen: true,
-    edit: (w) => settleAnswer(w, { status: 'complete' }),
+    edit: (w) => {
+      editPitch(w)
+      putDesignThread(w, 'four')
+    },
     setup: async (ctx) => {
+      await svc(ctx).pageShare.checkStale(activeTab(ctx))
       const { shareThreadActions } = await import('../features/share-thread')
       void shareThreadActions(ctx.client, svc(ctx).overlay).present(ctx.world.ids.privateThread)
       await overlayShown(ctx, 'share-thread')
       await waitUntil(() => ctx.client.shareThread.store.getState().phase === 'deciding')
+      ctx.client.shareThread.decide(uid(703), 'include')
       ctx.client.shareThread.decide(ctx.world.ids.attachedQuestion, 'exclude')
     },
   }),
@@ -789,10 +841,13 @@ export const DESIGN_SCREENS: RigScreen[] = [
     description: 'The export menu on an answer.',
     tabs: activate('pitch'),
     panelOpen: true,
-    edit: (w) => settleAnswer(w, { status: 'complete' }),
+    edit: (w) => putDesignThread(w, 'line'),
     setup: async (ctx) => {
-      const { presentExportMenu } = await import('../features/presenters')
-      void presentExportMenu(svc(ctx))
+      ctx.engine.google = { connected: true, email: ctx.world.me.email, configured: true }
+      ctx.engine.emit('google.changed', ctx.engine.google)
+      await waitUntil(() => !!ctx.client.google.store.getState().connection?.connected)
+      await waitUntil(() => !!document.querySelector('.export-btn'))
+      document.querySelector<HTMLButtonElement>('.export-btn')?.click()
       await overlayShown(ctx, 'menu')
     },
   }),
@@ -800,13 +855,36 @@ export const DESIGN_SCREENS: RigScreen[] = [
     description: 'Exporting to Google before Drive is connected.',
     tabs: activate('pitch'),
     panelOpen: true,
-    edit: (w) => settleAnswer(w, { status: 'complete' }),
+    edit: (w) => putDesignThread(w, 'line'),
+    setup: async (ctx) => {
+      const { presentGoogleConnect } = await import('../features/presenters')
+      const { actionsAnchor } = await import('../features/answer-actions')
+      await waitUntil(() => !!document.querySelector('.export-btn'))
+      void presentGoogleConnect(svc(ctx), actionsAnchor(ctx.world.ids.streamingAnswer))
+      await overlayShown(ctx, 'google-connect')
+    },
   }),
   shot('18c-export-done', {
     description: 'The outcome block under the answer, with the document.',
     tabs: activate('pitch'),
     panelOpen: true,
-    edit: (w) => settleAnswer(w, { status: 'complete' }),
+    edit: (w) => putDesignThread(w, 'line'),
+    setup: async (ctx) => {
+      svc(ctx).askUi.setState({
+        exportMessageId: ctx.world.ids.streamingAnswer,
+        exportStatus: {
+          state: 'done',
+          target: 'google',
+          url: 'https://docs.google.com/document/d/1TamLine/edit',
+          notice: { key: 'export.done' },
+          title: 'TAMを3,150億円に揃えた一文',
+          at: '2026-11-26T05:41:00.000Z',
+          recorded: true,
+          email: ctx.world.me.email,
+        },
+      })
+      await waitUntil(() => !!document.querySelector('.outcome'))
+    },
   }),
   settings,
   shot('20a-sign-in', {

@@ -1,4 +1,4 @@
-import { PROVIDER_COMPANY } from '@tiger/client'
+import { aiFailureKey } from '@tiger/client'
 import type { Citation, SpaceUsage } from '@tiger/shared'
 import type { ReactNode } from 'react'
 import { useLocale, useT } from '../../app/context'
@@ -14,10 +14,32 @@ import { Icon } from '../icons/Icon'
 import { sourceLabelKey } from '../source'
 import { Answer } from './Answer'
 
+/** `@Tiger` in a person's text, marked as the mention it is (04). */
+function withMentions(text: string): ReactNode[] {
+  return text.split(/(@tiger\b)/i).map((part, i) =>
+    /^@tiger$/i.test(part) ? (
+      // biome-ignore lint/suspicious/noArrayIndexKey: positional parts of one string
+      <span className="mention" key={i}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  )
+}
+
 /** A person's message (DESIGN.md 5.4): avatar 24, name, time; Gothic text; the attachment line. */
-export function PersonMessage({ m, me }: { m: MessageView; me: boolean }) {
+export function PersonMessage({
+  m,
+  me,
+  company = null,
+}: {
+  m: MessageView
+  me: boolean
+  /** The company the question (and its attached pages) went to: the answering model's. */
+  company?: string | null
+}) {
   const t = useT()
-  const company = PROVIDER_COMPANY[m.message.model?.provider ?? 'mock'] ?? null
   return (
     <article className="msg msg--person" data-message={m.id}>
       <header className="msg-head">
@@ -31,7 +53,7 @@ export function PersonMessage({ m, me }: { m: MessageView; me: boolean }) {
         <span className="msg-name">{m.message.author.name}</span>
         <time dateTime={m.message.createdAt}>{formatTime(m.message.createdAt)}</time>
       </header>
-      <div className="msg-text">{m.text}</div>
+      <div className="msg-text">{withMentions(m.text)}</div>
       {m.message.attachments.map((a) => (
         <p className="msg-attach" key={a.url}>
           <Icon name="frame" />
@@ -97,12 +119,20 @@ export function AiHead({
  * still dot. Derived from what the stream has delivered: the early source list and the attached
  * pages of the question.
  */
-export function Steps({ m, attached }: { m: MessageView; attached: number }) {
+export function Steps({
+  m,
+  attached,
+  shared,
+}: {
+  m: MessageView
+  attached: number
+  shared: number
+}) {
   const t = useT()
   const writing = m.text.length > 0
   const done: string[] = []
   if (writing && m.citations.length)
-    done.push(t('ask.step.sources', { count: m.citations.length }))
+    done.push(t('ask.step.sources', { total: shared, count: m.citations.length }))
   if (writing && attached) done.push(t('ask.step.attached', { count: attached }))
   const now = writing ? t('ask.step.writing') : t('ask.step.reading')
   return (
@@ -226,61 +256,67 @@ export function Halt({
   const used = usage ? usage.inputTokens + usage.outputTokens : 0
   const ratio = usage?.budgetTokens ? Math.min(1, used / usage.budgetTokens) : null
   const month = usage ? new Date(usage.periodStart).getMonth() + 1 : null
-  const key = (
-    code && code !== 'ai_aborted' ? `ai.${code}` : 'ai.ai_aborted'
-  ) as 'ai.ai_aborted'
+  const key = aiFailureKey(code ?? 'ai_aborted')
   return (
-    <div className="halt" role={stopped ? 'status' : 'alert'}>
-      <div className="halt-head">
-        <Icon name={stopped ? 'stop' : 'warn'} />
-        {t(stopped ? 'ask.halt.stopped' : 'ask.halt.failed')}
-      </div>
-      <p>{t(key)}</p>
-      {code === 'budget_exceeded' && usage ? (
-        <>
-          {ratio !== null ? (
-            <div
-              className="halt-meter"
-              role="img"
-              aria-label={t('ask.halt.meter', { pct: Math.round(ratio * 100) })}
-            >
-              <i style={{ width: `${Math.round(ratio * 100)}%` }} />
-            </div>
-          ) : null}
-          <div className="halt-row">
-            <span>{t('ask.halt.month', { month: month ?? '' })}</span>
-            <span>
-              {usage.budgetTokens
-                ? t('activity.tokens', {
-                    used: used.toLocaleString('en-US'),
-                    budget: usage.budgetTokens.toLocaleString('en-US'),
-                  })
-                : t('activity.unlimited')}
-            </span>
-          </div>
-          {owner ? (
+    <>
+      <div className="halt" role={stopped ? 'status' : 'alert'}>
+        <div className="halt-head">
+          <Icon name={stopped ? 'stop' : 'warn'} />
+          {t(stopped ? 'ask.halt.stopped' : 'ask.halt.failed')}
+        </div>
+        <p>{t(key)}</p>
+        {code === 'budget_exceeded' && usage ? (
+          <>
+            {ratio !== null ? (
+              <div
+                className="halt-meter"
+                role="img"
+                aria-label={t('ask.halt.meter', { pct: Math.round(ratio * 100) })}
+              >
+                <i style={{ width: `${Math.round(ratio * 100)}%` }} />
+              </div>
+            ) : null}
             <div className="halt-row">
-              <span>{t('ask.halt.owner')}</span>
-              <span>{owner}</span>
+              <span>{t('ask.halt.month', { month: month ?? '' })}</span>
+              <span>
+                {usage.budgetTokens
+                  ? t('activity.tokens', {
+                      used: used.toLocaleString('en-US'),
+                      budget: usage.budgetTokens.toLocaleString('en-US'),
+                    })
+                  : t('activity.unlimited')}
+              </span>
             </div>
-          ) : null}
-        </>
+            {owner ? (
+              <div className="halt-row">
+                <span>{t('ask.halt.owner')}</span>
+                <span>{owner}</span>
+              </div>
+            ) : null}
+          </>
+        ) : null}
+        {action === 'retry' && onRetry ? (
+          <div className="halt-actions">
+            <Button size="sm" icon="retry" onClick={onRetry}>
+              {t('ask.halt.retry')}
+            </Button>
+          </div>
+        ) : null}
+        {action === 'model' && onModel ? (
+          <div className="halt-actions">
+            <Button size="sm" icon="swap" onClick={onModel} data-overlay-anchor="halt-model">
+              {t('ask.halt.model')}
+            </Button>
+          </div>
+        ) : null}
+      </div>
+      {code === 'budget_exceeded' ? (
+        <p className="answer-note">
+          <Icon name="info" size={14} />
+          <span>{t('ask.halt.notSent')}</span>
+        </p>
       ) : null}
-      {action === 'retry' && onRetry ? (
-        <div className="halt-actions">
-          <Button size="sm" icon="retry" onClick={onRetry}>
-            {t('ask.halt.retry')}
-          </Button>
-        </div>
-      ) : null}
-      {action === 'model' && onModel ? (
-        <div className="halt-actions">
-          <Button size="sm" icon="swap" onClick={onModel} data-overlay-anchor="halt-model">
-            {t('ask.halt.model')}
-          </Button>
-        </div>
-      ) : null}
-    </div>
+    </>
   )
 }
 
@@ -290,6 +326,7 @@ export function AiMessage({
   modelLabel,
   asker,
   attached = 0,
+  shared = 0,
   onCite,
   halt,
   children,
@@ -299,6 +336,8 @@ export function AiMessage({
   asker?: string | null
   /** Pages attached to the question this answers (the progress steps name them). */
   attached?: number
+  /** Items the Space holds (the first progress step counts from them). */
+  shared?: number
   onCite?(c: Citation): void
   halt?: ReactNode
   children?: ReactNode
@@ -308,7 +347,7 @@ export function AiMessage({
   return (
     <article className="msg msg--ai" data-message={m.id} aria-busy={streaming || undefined}>
       <AiHead m={m} modelLabel={modelLabel} asker={asker} />
-      {streaming ? <Steps m={m} attached={attached} /> : null}
+      {streaming ? <Steps m={m} attached={attached} shared={shared} /> : null}
       <Answer text={m.text} citations={m.citations} onCite={onCite} caret={streaming} />
       {ended ? halt : null}
       {streaming ? null : (

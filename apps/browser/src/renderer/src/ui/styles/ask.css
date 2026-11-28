@@ -1,0 +1,226 @@
+/* Tiger — product additions for asking (the ask panel, the Space thread, exports, the thread sheet,
+   activity). Values come from DESIGN.md and tokens.css; class names follow the prototype where it
+   has one. Each rule says why it is not in the ported files. */
+
+/* The prototype draws a fixed excerpt of the thread; the product scrolls it inside the panel and
+   keeps the ledger and the composer at the bottom. */
+.panel-body > .thread,
+.home-thread > .thread {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+/* the Space home's thread keeps its end at the bottom while it is shorter than the column; a
+   scrolling flex column cannot use justify-content for that, so the first message takes the room */
+.thread--end > :first-child {
+  margin-top: auto;
+}
+.thread--end {
+  justify-content: flex-start;
+}
+.thread-empty {
+  font-size: var(--fs-12);
+  line-height: var(--lh-ui);
+  color: var(--ink-3);
+  word-break: auto-phrase;
+}
+.thread-older {
+  align-self: center;
+}
+
+/* The composer's field is a real textarea: it grows with its text up to eight lines, then scrolls. */
+.composer-input {
+  display: block;
+  width: 100%;
+  field-sizing: content;
+  max-height: calc(1.7em * 8);
+  padding: 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-13);
+  line-height: var(--lh-body);
+}
+.composer-input::placeholder {
+  color: var(--ink-3);
+}
+.composer-input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+.composer.is-disabled .composer-input::placeholder {
+  color: var(--ink-3);
+}
+/* Why sending is off, or a send that failed (15.2 item 12): 12 px ink-3 above the composer
+   (15.4 item 23: never ink-off for text to read). */
+.composer-note {
+  margin: var(--sp-3) var(--sp-5) 0;
+  font-size: var(--fs-12);
+  line-height: var(--lh-ui);
+  color: var(--ink-2);
+  word-break: auto-phrase;
+}
+.attach-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+.attach-chip .st-x {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-key);
+  color: var(--ink-2);
+}
+.attach-chip .st-x:hover {
+  background: var(--paper-3);
+  color: var(--ink);
+}
+
+/* A failed export uses the halt block in the outcome's place (10.9). */
+.outcome-halt {
+  margin-top: var(--sp-4);
+}
+
+/* A quiet button that cannot act now (「新しい質問」 while an answer streams) stays text only. */
+.btn--quiet:disabled {
+  background: none;
+}
+
+/* The model menu groups its rows by company in ARIA groups, so the prototype's sibling rule for the
+   rule between companies is restated across the group wrappers. */
+.menu--models > [role="group"] + [role="group"] > .model-head {
+  margin-top: var(--sp-2);
+  border-top: 1px solid var(--line);
+  height: 34px;
+  padding-top: 12px;
+}
+/* It opens upward from the model button (DESIGN.md 5.5): its bottom edge sits 6 px above the button
+   whatever its estimated box height. */
+[data-overlay-root][data-mode="popover"] [data-overlay-surface]:has(> .menu--models) {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+/* A two-line menu item's second line can be longer than the menu (an e-mail address in the export
+   menu): it fades over 20 px instead of running out (DESIGN.md 7, long titles fade). */
+.menu-item--2 .menu-text .byline {
+  overflow: hidden;
+  mask-image: var(--fade-tail);
+}
+
+/* ───────────── Space home ─────────────
+   The ledger and the record scroll under their bar; the prototype draws a fixed page of rows. */
+.home-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.home-empty {
+  padding: var(--sp-7) var(--sp-8);
+  font-size: var(--fs-12);
+  color: var(--ink-3);
+}
+/* The filter field is a real input in the prototype's `.search` box. */
+.search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--fs-12);
+  color: var(--ink);
+}
+.search:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+/* A ledger title is a button to the item (21): it keeps the cell's layout. */
+button.book-title {
+  text-align: start;
+  min-width: 0;
+}
+button.book-title:hover > span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.book-link {
+  display: block;
+  width: 100%;
+  text-align: start;
+}
+/* The row's action: 「…」 at rest; on hover or focus, the sharer (or an owner) sees 「共有を解除…」
+   in its place, as 04 draws the hovered row. */
+.book-act .book-unshare {
+  display: none;
+}
+.book tr:hover .book-act .book-unshare,
+.book tr:focus-within .book-act .book-unshare {
+  display: inline-flex;
+}
+.book tr:hover:not(:focus-within) .book-act:has(.book-unshare) .book-more {
+  display: none;
+}
+.book tbody tr:hover td {
+  background: var(--paper-2);
+}
+
+/* ───────────── the thread sheet (17, 17b) ─────────────
+   The blocks scroll inside the left column; the foot note and the buttons never move (15.1 item 4). */
+.sheet--thread .xchgs {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.xchgs-loading {
+  padding: var(--sp-6) var(--sp-4);
+  font-size: var(--fs-13);
+  color: var(--ink-3);
+}
+.xchg-head .choice-undecided {
+  display: inline-flex;
+}
+/* An error replaces the foot note in 12/600 ink with the warning glyph (11.10). */
+.foot-error {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  font-weight: var(--fw-strong);
+  color: var(--ink);
+}
+
+/* Answers are ragged-right with phrase breaks in lists too (DESIGN.md 15.4 item 19); the ported
+   rule covers paragraphs only. */
+.voice li {
+  text-align: start;
+  word-break: auto-phrase;
+  line-break: strict;
+}
+
+/* Opening the panel (6.3): it fades in and moves 12 px from the right in the space that opened,
+   160 ms; the page view takes its final bounds at once. Reduced motion keeps the fade only. */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+[data-region="ask-panel"] > .panel {
+  animation: panel-in var(--dur-fade) var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-region="ask-panel"] > .panel {
+    animation: fade-in var(--dur-fade) linear both;
+  }
+}

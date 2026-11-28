@@ -9,6 +9,7 @@ import { ModelMenu } from './ModelMenu'
 import { Palette } from './Palette'
 import { PermissionPopover } from './PermissionPopover'
 import { ShareSheet } from './ShareSheet'
+import { ShareThreadSheet } from './ShareThreadSheet'
 import { UnshareDialog } from './UnshareDialog'
 
 /**
@@ -26,3 +27,4 @@ registerOverlaySurface('downloads', DownloadsPopover)
 registerOverlaySurface('permission', PermissionPopover)
 registerOverlaySurface('model-picker', ModelMenu)
 registerOverlaySurface('google-connect', GoogleConnectPopover)
+registerOverlaySurface('share-thread', ShareThreadSheet)

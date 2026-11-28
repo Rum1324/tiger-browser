@@ -211,7 +211,13 @@ export async function presentExportMenu(
     exportMenuItems(t, s.client.google.store.getState().connection),
     anchor,
     'below',
-    { className: 'menu--export', label: t('export.title'), width: 320, foot: t('export.foot'), align: 'start' },
+    {
+      className: 'menu--export',
+      label: t('export.title'),
+      width: 320,
+      foot: t('export.foot'),
+      align: 'start',
+    },
   )
   return id === 'google' || id === 'copy' || id === 'file' ? id : null
 }

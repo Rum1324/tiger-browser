@@ -1,5 +1,11 @@
 import type { HistoryEntry } from '@tiger/shared'
 import {
+  putDesignModels,
+  putDesignRecord,
+  putDesignSpaceThread,
+  putDesignThread,
+} from './design-threads'
+import {
   at,
   buildItem,
   buildWorld,
@@ -427,5 +433,12 @@ export async function designWorld(): Promise<FixtureWorld> {
     h('dh5', 'mizunara', '11:20'),
     h('dh6', 'cal12', '10:05'),
   ]
+  // The panel's conversation and the model catalogue of 02 (most shots with the panel open draw it).
+  putDesignModels(world)
+  // The prototype's address for the member (screens2.js EMAIL).
+  world.me = { ...world.me, email: 'saeki@kotonoha.example' }
+  putDesignThread(world, 'compare')
+  putDesignSpaceThread(world)
+  putDesignRecord(world)
   return world
 }

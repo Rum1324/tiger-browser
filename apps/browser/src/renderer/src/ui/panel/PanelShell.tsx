@@ -3,15 +3,14 @@ import { useT } from '../../app/context'
 import { useShareThread } from '../../features/share-thread'
 import { useSpaces } from '../../features/spaces'
 import { useAskPanel } from '../../features/threads'
-import { AskPanelPlaceholder } from '../../screens/placeholders'
-import { IconButton, LinkButton } from '../components/Button'
+import { Button, IconButton, LinkButton } from '../components/Button'
 import { Seal, sealChar } from '../components/Seal'
 import { Icon } from '../icons/Icon'
+import { AskPanelBody } from './AskPanel'
 
 /**
- * The ask panel's shell (DESIGN.md 5.4): the 44 px header (title, the Space's seal and name, close)
- * and the visibility line, over a body. The body is the thread, the ledger and the composer; until
- * their designed components exist it is the foundation's placeholder.
+ * The ask panel's shell (DESIGN.md 5.4): the 44 px header (title, the Space's seal and name,
+ * 「新しい質問」, close) and the visibility line, over the body: the thread, the ledger, the composer.
  */
 export function PanelShell({ children }: { children?: ReactNode }) {
   const t = useT()
@@ -29,16 +28,19 @@ export function PanelShell({ children }: { children?: ReactNode }) {
           </span>
         ) : null}
         <span className="grow" />
+        <Button size="sm" variant="quiet" disabled={!ask.canStartNew} onClick={ask.startNew}>
+          {t('ask.new')}
+        </Button>
         <IconButton icon="close" paper label={t('ask.close')} onClick={() => ask.setOpen(false)} />
       </header>
       <div className="panel-note">
         <Icon name="person" size={14} />
-        {t('ask.private')}
+        <span>{t('ask.private')}</span>
         <LinkButton onClick={() => void shareThread.present()}>
           {t('ask.shareThreadShort')}
         </LinkButton>
       </div>
-      <div className="panel-body">{children ?? <AskPanelPlaceholder />}</div>
+      <div className="panel-body">{children ?? <AskPanelBody />}</div>
     </div>
   )
 }

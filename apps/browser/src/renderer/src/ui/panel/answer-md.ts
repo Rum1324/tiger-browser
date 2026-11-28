@@ -148,15 +148,28 @@ export function parseAnswer(text: string): Block[] {
     }
     // A continuation line of a list item (indented) joins the item.
     const prev = blocks[blocks.length - 1]
-    if (!para.length && /^\s{2,}\S/.test(line) && prev && (prev.kind === 'ul' || prev.kind === 'ol')) {
+    if (
+      !para.length &&
+      /^\s{2,}\S/.test(line) &&
+      prev &&
+      (prev.kind === 'ul' || prev.kind === 'ol')
+    ) {
       prev.items[prev.items.length - 1]?.push(...parseInline(line.trim()))
       continue
     }
-    para.push(para.length && /[A-Za-z0-9]$/.test(para[para.length - 1] ?? '') ? ` ${line.trim()}` : line.trim())
+    para.push(
+      para.length && /[A-Za-z0-9]$/.test(para[para.length - 1] ?? '')
+        ? ` ${line.trim()}`
+        : line.trim(),
+    )
   }
   endPara()
   return blocks
 }
 
-/** Punctuation that never starts a line: it stays with the chip before it (kinsoku). */
-export const TRAILING_PUNCT = /^[、。，．,.!?！？：:；;）)」』】〕…]+/
+/**
+ * What stays on the chip's line after it: punctuation that never starts a line (kinsoku), and a
+ * particle of up to two kana before it (「は、」「と」「です。」), as the design sets its figures.
+ */
+export const TRAILING_PUNCT =
+  /^(?:[\u3040-\u309f]{1,2}(?=[、。，．,.!?！？：:；;）)」』】〕…]|[^\u3040-\u309f])|[\u3040-\u309f]{1,2}$)?[、。，．,.!?！？：:；;）)」』】〕…]*/

@@ -126,7 +126,7 @@ function whereText(
             ? 'home.members'
             : surface.section === 'activity'
               ? 'home.activity'
-              : 'home.ledger',
+              : 'home.title',
         ),
       }
     case 'item':

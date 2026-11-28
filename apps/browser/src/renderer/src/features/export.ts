@@ -14,9 +14,19 @@ import type { MessageView } from './threads'
 export type ExportStatus =
   | { state: 'idle' }
   | { state: 'working'; target: 'google' | 'file' | 'copy' }
-  | { state: 'done'; target: 'google'; url: string; notice: Notice }
-  | { state: 'done'; target: 'file'; path: string; notice: Notice }
-  | { state: 'done'; target: 'copy'; notice: Notice }
+  | {
+      state: 'done'
+      target: 'google'
+      url: string
+      notice: Notice
+      /** The document's title, when it was made, and whether the Space's record was written. */
+      title: string
+      at: string
+      recorded: boolean
+      email: string | null
+    }
+  | { state: 'done'; target: 'file'; path: string; notice: Notice; at: string }
+  | { state: 'done'; target: 'copy'; notice: Notice; at: string }
   | { state: 'cancelled' }
   | { state: 'error'; target: 'google' | 'file' | 'copy'; error: Notice }
 
@@ -58,7 +68,9 @@ export function useExport(): ExportView {
   )
   const setStatus = useCallback(
     (next: ExportStatus, id?: string | null) =>
-      askUi.setState(id === undefined ? { exportStatus: next } : { exportStatus: next, exportMessageId: id }),
+      askUi.setState(
+        id === undefined ? { exportStatus: next } : { exportStatus: next, exportMessageId: id },
+      ),
     [askUi],
   )
   const g = useStore(client.google.store, (s) => s, shallow)
@@ -80,14 +92,24 @@ export function useExport(): ExportView {
       async toGoogleDoc({ title, message }) {
         if (!spaceId) return false
         setStatus({ state: 'working', target: 'google' }, message.id)
+        const docTitle = title.slice(0, 300) || 'Tiger'
         const r = await client.exports.googleDoc({
           spaceId,
-          title: title.slice(0, 300) || 'Tiger',
+          title: docTitle,
           markdown: markdownOf(message),
           messageId: message.id,
         })
         if (r.ok)
-          setStatus({ state: 'done', target: 'google', url: r.url, notice: { key: 'export.done' } })
+          setStatus({
+            state: 'done',
+            target: 'google',
+            url: r.url,
+            notice: { key: 'export.done' },
+            title: docTitle,
+            at: new Date().toISOString(),
+            recorded: r.recordError === null,
+            email: client.google.store.getState().connection?.email ?? null,
+          })
         else
           setStatus({ state: 'error', target: 'google', error: { key: googleExportKey(r.error) } })
         return r.ok
@@ -102,7 +124,13 @@ export function useExport(): ExportView {
           })
           setStatus(
             path
-              ? { state: 'done', target: 'file', path, notice: { key: 'export.saved' } }
+              ? {
+                  state: 'done',
+                  target: 'file',
+                  path,
+                  notice: { key: 'export.saved' },
+                  at: new Date().toISOString(),
+                }
               : { state: 'cancelled' },
           )
           return !!path
@@ -115,7 +143,12 @@ export function useExport(): ExportView {
         setStatus({ state: 'working', target: 'copy' }, message.id)
         try {
           await client.exports.copyMarkdown(markdownOf(message))
-          setStatus({ state: 'done', target: 'copy', notice: { key: 'export.copied' } })
+          setStatus({
+            state: 'done',
+            target: 'copy',
+            notice: { key: 'export.copied' },
+            at: new Date().toISOString(),
+          })
           return true
         } catch {
           setStatus({ state: 'error', target: 'copy', error: { key: 'error.internal' } })
