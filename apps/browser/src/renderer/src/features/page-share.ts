@@ -151,6 +151,8 @@ export interface PageShareModelState {
   stale: Record<string, StaleStatus>
   /** A fresh capture that differs from the shared version, kept for "share new version". */
   stalePages: Record<string, ExtractedPage>
+  /** `${tabId}|${urlKey}` → epoch ms of the last finished check (「最終確認 n分前」, 15.2 item 9). */
+  checkedAt: Record<string, number>
   justShared: JustShared | null
 }
 
@@ -167,6 +169,11 @@ export interface PageShareModel {
 export const JUST_SHARED_MS = 8000
 const AUTO_CHECK_DELAY_MS = 1500
 
+/** A Google Docs, Sheets or Slides editor page, whose check is a fetch from Google. */
+export function isGoogleEditor(url: string): boolean {
+  return /^https:\/\/docs\.google\.com\/(document|spreadsheets|presentation)\//.test(url)
+}
+
 export function staleKey(tabId: string, urlKey: string, contentHash: string): string {
   return `${tabId}|${urlKey}|${contentHash}`
 }
@@ -177,7 +184,12 @@ export function createPageShareModel(deps: {
   autoStaleCheck: boolean
 }): PageShareModel {
   const { client, engine } = deps
-  const store = createStore<PageShareModelState>({ stale: {}, stalePages: {}, justShared: null })
+  const store = createStore<PageShareModelState>({
+    stale: {},
+    stalePages: {},
+    checkedAt: {},
+    justShared: null,
+  })
   let justTimer: ReturnType<typeof setTimeout> | null = null
   let autoTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -203,6 +215,7 @@ export function createPageShareModel(deps: {
       store.setState((s) => ({
         stale: { ...s.stale, [k]: status },
         stalePages: r.status === 'stale' ? { ...s.stalePages, [k]: r.page } : s.stalePages,
+        checkedAt: { ...s.checkedAt, [`${tabId}|${where.key}`]: Date.now() },
       }))
       return status
     },
@@ -245,6 +258,8 @@ export function createPageShareModel(deps: {
       const tabs = engine.tabs.getState().value
       const active = tabs?.tabs.find((t) => t.id === tabs.activeTabId)
       if (!active || active.isLoading) return
+      // Google Docs, Sheets and Slides are read by a fetch from Google: only on request (15.2 item 9).
+      if (isGoogleEditor(active.url)) return
       const where = locate(active.id)
       if (!where) return
       const k = staleKey(active.id, where.key, where.loc.contentHash)
