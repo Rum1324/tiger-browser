@@ -393,9 +393,7 @@ describe('MVP flow in the real app, through the designed UI', () => {
     expect(await texts()).toEqual(privateBefore)
 
     // The new Space thread holds only the plain exchange, without the memo question or any page.
-    const threads = await api<{ id: string; visibility: string }[]>(
-      `/v1/spaces/${spaceId}/threads`,
-    )
+    const threads = await api<{ id: string; visibility: string }[]>(`/v1/spaces/${spaceId}/threads`)
     const copies = threads.filter((x) => x.visibility === 'space')
     const copied = (
       await Promise.all(

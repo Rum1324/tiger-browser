@@ -280,13 +280,11 @@ describe('focus-next-region: sidebar, toolbar, page, ask panel', () => {
     w = await makeWorld({ tabs: [{ page: 'news', active: true }] })
     const world = w
     frame(false)
-    document
-      .querySelector('[data-region="page"]')
-      ?.replaceWith(
-        Object.assign(document.createElement('section'), {
-          innerHTML: '<button id="in-surface">設定</button>',
-        }),
-      )
+    document.querySelector('[data-region="page"]')?.replaceWith(
+      Object.assign(document.createElement('section'), {
+        innerHTML: '<button id="in-surface">設定</button>',
+      }),
+    )
     document.querySelector('main section')?.setAttribute('data-region', 'surface')
     const regions = createFocusRegions({
       doc: document,

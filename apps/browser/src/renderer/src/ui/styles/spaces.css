@@ -85,3 +85,77 @@
 .set-text--quiet {
   color: var(--ink-2);
 }
+
+/* Narrow windows (DESIGN.md 15.3 item 15): Space home keeps a readable table. Under 1280 px the
+   side column (thread, invites, usage) narrows to 320; the tables keep their columns and scroll
+   sideways inside the view instead of crushing the names. */
+[data-layout="medium"] .home,
+[data-layout="compact"] .home {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+.home-scroll {
+  overflow-x: auto;
+}
+.home-scroll > .book,
+.home-scroll > .roles {
+  min-width: 660px;
+}
+.home-head .home-sub {
+  overflow-wrap: anywhere;
+}
+
+/* Settings under 1280 px: the section list narrows and each row puts its control under its label,
+   so no control is cut by the card's edge. */
+[data-layout="medium"] .settings,
+[data-layout="compact"] .settings {
+  grid-template-columns: 184px minmax(0, 1fr);
+}
+[data-layout="medium"] .setnav,
+[data-layout="compact"] .setnav {
+  width: auto;
+}
+[data-layout="medium"] .setbody,
+[data-layout="compact"] .setbody {
+  padding-inline: var(--sp-8);
+}
+[data-layout="medium"] .set-row,
+[data-layout="compact"] .set-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+}
+
+/* The setup card (20a, 06) under 1280 px: the explanation column narrows, and the form keeps the
+   width it needs; the card scrolls when the window is short. */
+.setup {
+  overflow-y: auto;
+}
+[data-layout="medium"] .setup,
+[data-layout="compact"] .setup {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+[data-layout="medium"] .setup-form,
+[data-layout="compact"] .setup-form {
+  padding: 40px var(--sp-8) var(--sp-8) 40px;
+}
+[data-layout="medium"] .setup-legend,
+[data-layout="compact"] .setup-legend {
+  padding: 40px var(--sp-7) var(--sp-8);
+}
+[data-layout="compact"] .setup .swatches {
+  flex-wrap: wrap;
+}
+
+/* English colour names are longer than the two-character Japanese ones: the swatch grows to its
+   name and the row wraps rather than letting names run into each other. */
+.swatch-name {
+  text-align: center;
+  line-height: var(--lh-ui);
+}
+:lang(en) .swatches {
+  flex-wrap: wrap;
+}
+:lang(en) .swatch {
+  width: auto;
+  min-width: 52px;
+  padding-inline: var(--sp-3);
+}

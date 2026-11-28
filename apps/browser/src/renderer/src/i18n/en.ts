@@ -922,4 +922,11 @@ export const en: Readonly<Record<UiKey, string>> = {
   'settings.googleNotConfigured': 'Not set up for this Tiger.',
   'settings.connected': 'Connected',
   'settings.notConnected': 'Not connected',
+  'settings.perm.notifications': 'Notifications',
+  'settings.perm.camera': 'Camera',
+  'settings.perm.microphone': 'Microphone',
+  'settings.perm.camera-and-microphone': 'Camera and microphone',
+  'settings.perm.geolocation': 'Location',
+  'settings.perm.clipboard-read': 'Reading the clipboard',
+  'settings.perm.screen-capture': 'Screen sharing',
 }

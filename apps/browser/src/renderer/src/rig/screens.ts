@@ -989,7 +989,28 @@ export const DESIGN_SCREENS: RigScreen[] = [
   dark('23-dark-21-item-detail', itemDetail),
 ]
 
-export const RIG_SCREENS_ALL: RigScreen[] = [...RIG_SCREENS, ...DESIGN_SCREENS]
+/** English renderings (no shot exists: DESIGN.md 15 lists them as not drawn). */
+const english = (base: RigScreen, name: string): RigScreen => ({
+  ...base,
+  name,
+  shot: undefined,
+  description: `${base.description} In English.`,
+  edit: (w) => {
+    base.edit?.(w)
+    w.settings.locale = 'en'
+  },
+})
+const byName = (n: string) => DESIGN_SCREENS.find((x) => x.name === n) as RigScreen
+export const ENGLISH_SCREENS: RigScreen[] = [
+  english(byName('19-settings'), 'en/settings'),
+  english(byName('16b-members-and-invites'), 'en/members'),
+  english(byName('20a-sign-in'), 'en/sign-in'),
+  english(byName('06-first-run'), 'en/first-run'),
+  english(byName('16c-accept-invite'), 'en/accept-invite'),
+  english(byName('16a-space-switcher'), 'en/space-menu'),
+]
+
+export const RIG_SCREENS_ALL: RigScreen[] = [...RIG_SCREENS, ...DESIGN_SCREENS, ...ENGLISH_SCREENS]
 
 export function rigScreen(name: string): RigScreen | null {
   return RIG_SCREENS_ALL.find((s) => s.name === name) ?? null

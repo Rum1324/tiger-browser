@@ -302,7 +302,7 @@ function SitePermissions() {
                 <span className="mono">{p.origin.replace(/^https?:\/\//, '')}</span>
                 <Byline
                   parts={[
-                    t(`permission.${p.permission}` as `permission.${SitePermission}`),
+                    t(`settings.perm.${p.permission}` as `settings.perm.${SitePermission}`),
                     t(p.allow ? 'settings.permAllowed' : 'settings.permDenied'),
                   ]}
                 />

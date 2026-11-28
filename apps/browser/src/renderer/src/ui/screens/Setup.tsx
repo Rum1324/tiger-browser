@@ -71,9 +71,11 @@ export function SignIn() {
         {booting ? null : (
           <>
             <p className="setup-lede">{t('signIn.note')}</p>
-            {s.invitePending ? <p className="setup-invite" data-testid="sign-in-invite">
+            {s.invitePending ? (
+              <p className="setup-invite" data-testid="sign-in-invite">
                 {t('invite.afterSignIn')}
-              </p> : null}
+              </p>
+            ) : null}
             <div className="setup-go setup-go--stack">
               {waiting ? (
                 <div className="setup-wait" role="status">

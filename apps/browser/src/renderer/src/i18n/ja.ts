@@ -942,6 +942,13 @@ export const ja = {
   'settings.googleNotConfigured': 'このTigerでは設定されていません。',
   'settings.connected': '接続中',
   'settings.notConnected': '接続していません',
+  'settings.perm.notifications': '通知',
+  'settings.perm.camera': 'カメラ',
+  'settings.perm.microphone': 'マイク',
+  'settings.perm.camera-and-microphone': 'カメラとマイク',
+  'settings.perm.geolocation': '位置情報',
+  'settings.perm.clipboard-read': 'クリップボードの読み取り',
+  'settings.perm.screen-capture': '画面の共有',
 } as const
 
 export type UiKey = keyof typeof ja

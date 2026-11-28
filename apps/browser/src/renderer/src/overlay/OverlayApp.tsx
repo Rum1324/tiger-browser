@@ -49,6 +49,10 @@ export function OverlayApp({
 
   useThemeEffect(settings?.theme ?? 'system')
   const t = useMemo(() => translator(settings?.locale ?? 'ja'), [settings?.locale])
+  // <html lang> follows the locale here too (line breaking, fonts, `:lang()` rules).
+  useEffect(() => {
+    document.documentElement.lang = settings?.locale ?? 'ja'
+  }, [settings?.locale])
   if (!guest) return null
   return (
     <OverlayTextProvider t={t} bridge={bridge} locale={settings?.locale ?? 'ja'}>

@@ -81,6 +81,13 @@ async function expectTabOverSlot(label: string) {
   )
 }
 
+const togglePanel = () =>
+  t.app.evaluate(({ Menu }) => {
+    const item = Menu.getApplicationMenu()?.getMenuItemById('shortcut:toggle-side-panel')
+    if (!item) throw new Error('menu item shortcut:toggle-side-panel missing')
+    ;(item.click as unknown as () => void)()
+  })
+
 describe('product UI: page slot', () => {
   it('the tab view sits exactly over the page card', async () => {
     await expectTabOverSlot('tab view over the slot')
@@ -88,14 +95,15 @@ describe('product UI: page slot', () => {
 
   it('follows the ask panel opening and closing', async () => {
     const before = await slotRect()
-    await t.ui.locator('[data-overlay-anchor="ask"]').click()
+    // Signed out (no server here), the toolbar has no ask button (20a): ⌘\ through the menu.
+    await togglePanel()
     await waitFor(
       async () => ((await slotRect())?.width ?? 0) < (before?.width ?? 0),
       5_000,
       'narrower slot',
     )
     await expectTabOverSlot('tab view follows the open panel')
-    await t.ui.locator('[data-overlay-anchor="ask"]').click()
+    await togglePanel()
     await waitFor(
       async () => (await slotRect())?.width === before?.width,
       5_000,
