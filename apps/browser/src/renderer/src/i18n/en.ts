@@ -448,17 +448,20 @@ export const en: Readonly<Record<UiKey, string>> = {
   'sheet.same': 'Same as v{version}',
   'sheet.truncated': 'Cut at 600,000 characters because it is long',
   'sheet.md': 'What is sent',
-  'sheet.omit.google-sheet': 'Not sent: formulas (only their results), the other sheets, comments, edit history.',
-  'sheet.omit.google-doc': 'Not sent: the contents of images (only their descriptions), comments, edit history.',
+  'sheet.omit.google-sheet':
+    'Not sent: formulas (only their results), the other sheets, comments, edit history.',
+  'sheet.omit.google-doc':
+    'Not sent: the contents of images (only their descriptions), comments, edit history.',
   'sheet.omit.google-slides': 'Not sent: the contents of images, comments, edit history.',
   'sheet.omit.pdf': 'Not sent: the contents of images, and anything that cannot be read as text.',
-  'sheet.omit.web': 'Not sent: the contents of images, the page\'s menus and ads, anything typed into forms.',
+  'sheet.omit.web':
+    "Not sent: the contents of images, the page's menus and ads, anything typed into forms.",
   'share.readers': 'Who can read it, and where it goes',
   'sheet.readersCount': 'Who can read it, and where it goes: {count} people',
   'sheet.you': 'You',
   'sheet.membersOnly': '{count} members',
   'sheet.items': '{count} shared',
-  'share.server': 'Tiger\'s server',
+  'share.server': "Tiger's server",
   'share.server.note': 'storage and search',
   'share.providers.note': 'when someone asks',
   'sheet.later': 'Members who join later can read it too.',
@@ -466,10 +469,14 @@ export const en: Readonly<Record<UiKey, string>> = {
   'sheet.source': 'Original page',
   'sheet.after': 'After sharing',
   'sheet.after.first': 'It is saved as version 1.',
-  'sheet.after.noAuto': 'Editing the page sends nothing by itself. A new version goes through the same check.',
-  'sheet.after.unshare': 'You can unshare at any time. The text, versions and search data are deleted; only the ledger entry remains.',
-  'sheet.after.version': 'It is saved as version {version}. Answers from now on read version {version}.',
-  'sheet.after.citations': 'Citations in earlier answers still point at the version they read (v{version}).',
+  'sheet.after.noAuto':
+    'Editing the page sends nothing by itself. A new version goes through the same check.',
+  'sheet.after.unshare':
+    'You can unshare at any time. The text, versions and search data are deleted; only the ledger entry remains.',
+  'sheet.after.version':
+    'It is saved as version {version}. Answers from now on read version {version}.',
+  'sheet.after.citations':
+    'Citations in earlier answers still point at the version they read (v{version}).',
   'sheet.after.unshareAll': 'Unsharing deletes every version.',
   'sheet.foot': 'Sends exactly what was read at {time}.',
   'sheet.confirmShare': 'Share with the Space',
@@ -488,13 +495,15 @@ export const en: Readonly<Record<UiKey, string>> = {
   'attach.notSpace': 'It does not go into the Space. Members do not see it.',
   'attach.after': 'After attaching',
   'attach.after.once': 'It goes with the next question only. Sending removes the attachment.',
-  'attach.after.thread': 'It stays in your thread. It is not shared with the Space or added to the ledger.',
+  'attach.after.thread':
+    'It stays in your thread. It is not shared with the Space or added to the ledger.',
   'attach.after.held': 'The Space keeps version {version} as it is.',
   'attach.confirmBtn': 'Attach to this question',
   'attach.full': 'You can attach up to {max} pages.',
   'attach.reconfirm.label': 'Check the attachment for its new recipient',
   'attach.reconfirm.title': 'What goes to the new recipient',
-  'attach.reconfirm.note': 'You chose another model, so this now goes to {company}. Check again that it may be sent to {company}.',
+  'attach.reconfirm.note':
+    'You chose another model, so this now goes to {company}. Check again that it may be sent to {company}.',
   'attach.reconfirm.drop': 'Remove the attachment',
   'unshare.title': 'Unshare “{title}”?',
   'unshare.gone': 'What is deleted',
@@ -508,6 +517,75 @@ export const en: Readonly<Record<UiKey, string>> = {
   'unshare.kept.numbers': 'The citation numbers in earlier answers, shown as “Unshared”',
   'unshare.kept.source': 'The original {source}. Nothing changes there',
   'unshare.kept.page': 'The original page. Nothing changes there',
-  'unshare.note': 'It cannot be removed from what members have already read or from documents they exported.',
+  'unshare.note':
+    'It cannot be removed from what members have already read or from documents they exported.',
   'unshare.busy': 'Unsharing…',
+  'sharedMenu.view': 'View what was shared',
+  'sharedMenu.ledger': 'Show in the ledger',
+  'sharedMenu.check': 'Check for changes',
+  'sharedMenu.checked': 'Last checked {minutes} min ago',
+  'sharedMenu.checkedNow': 'Last checked just now',
+  'sharedMenu.neverChecked': 'Not checked yet',
+  'sharedMenu.unshare': 'Unshare…',
+  'item.crumb': 'Shared page',
+  'item.heading': 'The text the Space holds',
+  'item.only':
+    'Members and the AI read this text and nothing else. The contents of images, comments and edit history are not in it.',
+  'item.only.google-sheet':
+    'Members and the AI read this text and nothing else. Formulas, the other sheets, comments and edit history are not in it.',
+  'item.only.pdf':
+    'Members and the AI read this text and nothing else. The contents of images and anything that could not be read as text are not in it.',
+  'item.only.web':
+    "Members and the AI read this text and nothing else. The contents of images and the page's menus and ads are not in it.",
+  'item.versionsNote':
+    "Only the current version's text can be shown. Citations in earlier answers still point at the version they read.",
+  'item.sharer': 'Shared by',
+  'item.unshareNote':
+    'Unsharing deletes the text, every version and the search data. Only the ledger entry remains.',
+  'item.unshareWho': 'Only the member who shared it, or an owner, can unshare it.',
+  'item.indexing': 'Preparing search. The AI cannot read this version yet.',
+  'item.failed': 'Search could not be prepared.',
+  'item.backToLedger': 'Back to the ledger',
+  'item.gone':
+    'This share was removed. Its text and every version are deleted; only the ledger entry remains.',
+  'item.goneNote': 'Text deleted',
+  'item.loadFailed': 'The text could not be loaded.',
+  'palette.group.openTabs': 'Open tabs',
+  'palette.group.shared': 'Shared in the Space',
+  'palette.group.searchAsk': 'Search and ask',
+  'palette.ask': 'Ask the Space about “{query}”',
+  'palette.askNote': 'Answers from {count} shared items',
+  'palette.search': 'Search for “{query}”',
+  'palette.switchTab': 'Switch to tab',
+  'palette.foot.choose': 'Choose',
+  'palette.foot.open': 'Open',
+  'palette.foot.ask': 'Ask the Space',
+  'palette.foot.scope': 'Searches titles and addresses',
+  'permission.request.microphone': 'wants to use your microphone',
+  'permission.request.camera': 'wants to use your camera',
+  'permission.request.camera-and-microphone': 'wants to use your camera and microphone',
+  'permission.request.notifications': 'wants to send you notifications',
+  'permission.request.geolocation': 'wants to know your location',
+  'permission.request.clipboard-read': 'wants to read your clipboard',
+  'permission.request.screen-capture': 'wants to share your screen',
+  'permission.note.microphone':
+    'If you allow it, this site receives the sound from your microphone. Nothing is sent to Tiger or the Space.',
+  'permission.note.camera':
+    'If you allow it, this site receives the picture from your camera. Nothing is sent to Tiger or the Space.',
+  'permission.note.camera-and-microphone':
+    'If you allow it, this site receives picture and sound. Nothing is sent to Tiger or the Space.',
+  'permission.note.notifications': 'If you allow it, this site can show notifications.',
+  'permission.note.geolocation':
+    'If you allow it, this site receives the approximate location of this Mac.',
+  'permission.note.clipboard-read': 'If you allow it, this site can read what you copied.',
+  'permission.note.screen-capture':
+    'If you allow it, macOS asks which screen or window to share. Tiger asks every time.',
+  'permission.site': 'Requesting site',
+  'permission.dialog': 'Permission request from a site',
+  'downloads.progress': '{received} / {total} MB',
+  'downloads.cancelNamed': 'Cancel download of {name}',
+  'downloads.showNamed': 'Show {name} in folder',
+  'downloads.note':
+    'Files are saved in the Downloads folder on this Mac. They are not shared with the Space.',
+  'downloads.button': 'Downloads: {percent}%',
 }

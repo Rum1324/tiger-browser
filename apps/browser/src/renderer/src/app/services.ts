@@ -1,6 +1,7 @@
 import type { TigerClient } from '@tiger/client'
 import type { EngineBridge } from '@tiger/shared'
 import type { EngineState } from '../engine/engine-state'
+import { type ComposerSeedModel, createComposerSeed } from '../features/composer-seed'
 import { createFindModel, type FindModel } from '../features/find'
 import { createFocusRegions, type FocusRegions } from '../features/focus-regions'
 import { createNoticeModel, type NoticeModel } from '../features/notice'
@@ -36,6 +37,8 @@ export interface AppServices {
   pageShare: PageShareModel
   /** The one transient message (15d). */
   notices: NoticeModel
+  /** Text for the ask panel's composer (the palette's 「スペースに聞く」). */
+  composerSeed: ComposerSeedModel
   /** `focus-next-region` across sidebar, toolbar, page and ask panel (null without a document). */
   focusRegions: FocusRegions | null
   dispose(): void
@@ -117,6 +120,7 @@ export function createAppServices(o: ServicesOptions): AppServices {
     permissions,
     pageShare,
     notices,
+    composerSeed: createComposerSeed(),
     focusRegions,
     dispose() {
       for (const off of offs) off()

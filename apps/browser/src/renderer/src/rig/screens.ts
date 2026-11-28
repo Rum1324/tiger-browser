@@ -3,9 +3,9 @@ import type { Download } from '@tiger/shared'
 import type { UiPrefs } from '../app/prefs'
 import type { Route } from '../app/router'
 import type { AppServices } from '../app/services'
+import { pitchMarkdown } from '../testing/design-world'
 import type { FakeEngine, FakeTabSpec } from '../testing/fake-engine'
 import type { FixtureServer } from '../testing/fixture-server'
-import { pitchMarkdown } from '../testing/design-world'
 import { type FixtureWorld, uid } from '../testing/fixtures'
 
 /**
@@ -243,6 +243,28 @@ export const RIG_SCREENS: RigScreen[] = [
     },
   },
   {
+    name: 'app/shared-menu',
+    kind: 'app',
+    description: 'The menu behind 「共有中」 on the pitch deck (DESIGN.md 10.5; no shot).',
+    tabs: activate('pitch'),
+    setup: async ({ services }) => {
+      document.querySelector<HTMLButtonElement>('[data-state="fresh"] .st-main')?.click()
+      await waitUntil(() => services?.overlay.store.getState().open?.surface === 'menu')
+    },
+  },
+  {
+    name: 'app/page-unknown',
+    kind: 'app',
+    description:
+      'The item index failed to load: 「共有の状態を確認できません」 with 「もう一度確認」.',
+    tabs: activate('pitch'),
+    setup: async ({ client, server }) => {
+      server.failRoute('listItemIndex', 'internal')
+      client.urlShare.reset()
+      await client.urlShare.start(client.spaces.store.getState().list.map((s) => s.id))
+    },
+  },
+  {
     name: 'app/share-sheet',
     kind: 'app',
     description: 'Share sheet with the preview of the news article.',
@@ -324,24 +346,61 @@ const MANY_TABS: FakeTabSpec[] = [
   ].map((page) => ({ page, active: page === 'slack', pinned: false })),
 ]
 
-const ALL_DOWNLOADS: Download[] = (
-  ['progressing', 'paused', 'completed', 'cancelled', 'interrupted'] as const
-).map((state, i) => ({
-  id: `dl-${state}`,
-  url: `https://files.example.com/${state}.pdf`,
-  filename: [
-    '事業計画_2027.pdf',
-    '議事録_1125.docx',
-    '介護報酬改定の概要.pdf',
-    'ロゴ一式.zip',
-    '決算書_2025.pdf',
-  ][i] as string,
-  savePath: state === 'completed' ? `/Users/saeki/Downloads/${state}.pdf` : null,
-  state,
-  receivedBytes: state === 'completed' ? 2_412_000 : 820_000,
-  totalBytes: 2_412_000,
-  startedAt: new Date(Date.parse('2026-11-26T03:14:00.000Z') - (i + 1) * 60_000).toISOString(),
-}))
+// The list of 15b (prototype screens2.js downloadsPopover), every Download.state.
+const minutesBefore = (m: number) =>
+  new Date(Date.parse('2026-11-26T03:14:00.000Z') - m * 60_000).toISOString()
+const ALL_DOWNLOADS: Download[] = [
+  {
+    id: 'dl-progressing',
+    url: 'https://drive.google.com/file/d/1Qx9KaigoMarket/download',
+    filename: '国内介護ソフト市場規模_2026.pdf',
+    savePath: null,
+    state: 'progressing',
+    receivedBytes: 4_200_000,
+    totalBytes: 18_600_000,
+    startedAt: minutesBefore(-130),
+  },
+  {
+    id: 'dl-completed',
+    url: 'https://docs.google.com/spreadsheets/d/1Zt4wPq0Lm/export?format=xlsx',
+    filename: '希薄化シミュレーション.xlsx',
+    savePath: '/Users/saeki/Downloads/希薄化シミュレーション.xlsx',
+    state: 'completed',
+    receivedBytes: 48_000,
+    totalBytes: 48_000,
+    startedAt: minutesBefore(-128),
+  },
+  {
+    id: 'dl-completed-2',
+    url: 'https://biz.tsubamebank.co.jp/statements/202611.csv',
+    filename: 'tsubame_meisai_202611.csv',
+    savePath: '/Users/saeki/Downloads/tsubame_meisai_202611.csv',
+    state: 'completed',
+    receivedBytes: 12_000,
+    totalBytes: 12_000,
+    startedAt: minutesBefore(-126),
+  },
+  {
+    id: 'dl-interrupted',
+    url: 'https://www.mhlw.go.jp/content/kaigo-hoshu-kaitei-gaiyo.pdf',
+    filename: 'kaigo-hoshu-kaitei-gaiyo.pdf',
+    savePath: null,
+    state: 'interrupted',
+    receivedBytes: 300_000,
+    totalBytes: 2_100_000,
+    startedAt: minutesBefore(30),
+  },
+  {
+    id: 'dl-cancelled',
+    url: 'https://www.figma.com/file/Kp3/export/pitch-figures.zip',
+    filename: 'pitch-figures.zip',
+    savePath: null,
+    state: 'cancelled',
+    receivedBytes: 0,
+    totalBytes: 9_400_000,
+    startedAt: minutesBefore(17 * 60 + 9),
+  },
+]
 
 interface ShotSpec extends Omit<RigScreen, 'name' | 'kind' | 'shot'> {}
 
@@ -396,9 +455,9 @@ const settings = shot('19-settings', {
   route: { name: 'settings', section: 'general' },
 })
 const itemDetail = shot('21-item-detail', {
-  description: 'A shared item with its versions.',
+  description: 'The pitch deck as the Space holds it, with its versions.',
   tabs: BROWSING,
-  route: { name: 'item', itemId: uid(202) },
+  route: { name: 'item', itemId: uid(201) },
 })
 
 export const DESIGN_SCREENS: RigScreen[] = [
@@ -427,7 +486,7 @@ export const DESIGN_SCREENS: RigScreen[] = [
     },
   }),
   shot('03c-crossing', {
-    description: 'The moment after the server answered a share (motion frozen as its end state).',
+    description: 'The share sequence frozen 150 ms after the server answered (DESIGN.md 6.1).',
     tabs: FUND_NAV,
     setup: async (ctx) => {
       await ctx.client.share.begin(
@@ -435,6 +494,11 @@ export const DESIGN_SCREENS: RigScreen[] = [
         ctx.client.spaces.store.getState().currentSpaceId,
       )
       await ctx.client.share.confirm()
+      await waitUntil(() => !!document.querySelector('.edge-ring--arm'))
+      for (const a of document.getAnimations()) {
+        a.pause()
+        a.currentTime = 150
+      }
     },
   }),
   shot('03c-shared', {
@@ -469,11 +533,33 @@ export const DESIGN_SCREENS: RigScreen[] = [
   dark('07-dark-04-space-home', spaceHome),
   dark('07-dark-05b-private-window', privateWindow),
   shot('08-command', {
-    description: 'The command palette over a news page.',
+    description: 'The command palette over a news page, 「市場」 typed.',
     tabs: activate('news'),
+    edit: (w) => {
+      w.history = [
+        {
+          id: 'h-market-1',
+          url: 'https://www.google.com/search?q=%E4%BB%8B%E8%AD%B7%E3%82%BD%E3%83%95%E3%83%88',
+          title: '介護ソフト 市場規模 2026 — 検索',
+          visitedAt: '2026-11-25T05:00:00.000Z',
+          visitCount: 2,
+        },
+        {
+          id: 'h-market-2',
+          url: 'https://care-keizai.jp/articles/2026/11/houmon-jigyosho',
+          title: '訪問介護の市場、事業所数は3年連続で減少',
+          visitedAt: '2026-11-22T05:00:00.000Z',
+          visitCount: 1,
+        },
+        ...w.history,
+      ]
+    },
     setup: async (ctx) => {
-      svc(ctx).shortcuts.dispatch('toggle-command')
+      const { presentPalette } = await import('../features/palette')
+      void presentPalette(svc(ctx), 'commands', '市場')
       await overlayShown(ctx, 'palette')
+      await waitUntil(() => !!document.querySelector('.pal-row[data-row-kind="ask"]'))
+      await new Promise((r) => setTimeout(r, 150))
     },
   }),
   shot('09-attach-preview', {
@@ -525,24 +611,12 @@ export const DESIGN_SCREENS: RigScreen[] = [
     tabs: FUND_NAV,
   }),
   shot('11-unshare-confirm', {
-    description: 'Unsharing an item from the ledger: the confirmation.',
-    tabs: BROWSING,
-    route: { name: 'space-home', section: 'items' },
+    description: 'Unsharing the pitch deck from the menu behind 「共有中」: the confirmation.',
+    tabs: activate('pitch'),
     setup: async (ctx) => {
-      const item = ctx.client.items.store.getState().items[0]
-      if (!item) throw new Error('rig: no items')
-      void svc(ctx).overlay.open(
-        'confirm',
-        {
-          title: { key: 'ledger.unshareTitle' },
-          body: { key: 'ledger.unshareBody' },
-          subject: item.title,
-          confirm: { key: 'ledger.unshareConfirm' },
-          destructive: true,
-        },
-        { mode: 'modal' },
-      ).outcome
-      await overlayShown(ctx, 'confirm')
+      const { presentUnshare } = await import('../features/unshare')
+      void presentUnshare(ctx.client, svc(ctx).overlay, uid(201))
+      await overlayShown(ctx, 'unshare')
     },
   }),
   shot('11b-citation-unavailable', {
@@ -607,10 +681,12 @@ export const DESIGN_SCREENS: RigScreen[] = [
   }),
   shot('15a-permission-prompt', {
     description: 'A meeting page asks for the microphone.',
-    tabs: [
-      ...BROWSING.map((t) => ({ ...t, active: false })),
-      { page: 'https://meet.example.com/abc-defg', active: true },
-    ],
+    // prototype FUND_MEET: the meeting page in the news tab's place.
+    tabs: BROWSING.map((t) =>
+      t.page === 'news'
+        ? { page: 'https://meet.example.com/abc-defg', active: true }
+        : { ...t, active: false },
+    ),
     setup: async (ctx) => {
       ctx.engine.emit('permission.request', {
         requestId: 'rig-mic',
@@ -622,8 +698,8 @@ export const DESIGN_SCREENS: RigScreen[] = [
     },
   }),
   shot('15b-downloads', {
-    description: 'The downloads list with every state.',
-    tabs: activate('pitch'),
+    description: 'The downloads list with every state, over the market-size PDF.',
+    tabs: activate('pdf'),
     edit: (w) => {
       w.downloads = ALL_DOWNLOADS
     },
@@ -633,11 +709,14 @@ export const DESIGN_SCREENS: RigScreen[] = [
     },
   }),
   shot('15c-find-in-page', {
-    description: 'Find in page.',
-    tabs: activate('pitch'),
+    description: 'Find in page on the news article.',
+    tabs: activate('news'),
     setup: async (ctx) => {
       svc(ctx).shortcuts.dispatch('find')
       svc(ctx).find.setText('調達')
+      await waitUntil(() => svc(ctx).find.store.getState().matches > 0)
+      svc(ctx).find.next()
+      await new Promise((r) => setTimeout(r, 50))
     },
   }),
   shot('15d-notice', {

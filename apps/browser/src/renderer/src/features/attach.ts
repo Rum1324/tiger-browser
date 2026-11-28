@@ -9,7 +9,7 @@ import type { ExtractedPage, ModelRef } from '@tiger/shared'
 import { useMemo } from 'react'
 import { useServices } from '../app/context'
 import type { Notice } from '../i18n'
-import { shallow, useStore } from '../lib/store'
+import { useStore } from '../lib/store'
 import { stageModal } from '../overlay/anchors'
 import type { OverlayHost } from '../overlay/host'
 import type { PreviousVersion } from './share'
@@ -118,18 +118,14 @@ function heldIn(client: TigerClient, url: string): PreviousVersion | null {
   return loc ? { itemId: loc.itemId, version: loc.versionNumber, markdown: '' } : null
 }
 
+/** The attach flow for the active tab, as plain view data and actions (tests, the harness). */
+/** The attach flow for the active tab, as plain view data and actions (tests, the harness). */
 export function useAttach(): AttachView & AttachActions {
   const services = useServices()
   const { client } = services
-  const t = useStore(
-    client.threads.store,
-    (s) => ({
-      attach: s.attach,
-      drafts: s.privateThreadId ? (s.drafts[s.privateThreadId] ?? NO_DRAFTS) : NO_DRAFTS,
-    }),
-    shallow,
-  )
-  const m = useStore(client.models.store, (s) => s.selected)
+  const threads = useStore(client.threads.store, (s) => s)
+  const selected = useStore(client.models.store, (s) => s.selected)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the view is read from the two stores selected above
   return useMemo(
     () => ({
       ...attachView(client),
@@ -139,8 +135,7 @@ export function useAttach(): AttachView & AttachActions {
         () => services.engine.tabs.getState().value?.activeTabId ?? null,
       ),
     }),
-    // biome-ignore lint/correctness/useExhaustiveDependencies: the view is read from the stores these select
-    [t, m, client, services],
+    [threads, selected, client, services],
   )
 }
 

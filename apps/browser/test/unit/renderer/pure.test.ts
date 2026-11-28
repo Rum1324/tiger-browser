@@ -163,11 +163,11 @@ describe('palette rows and model', () => {
       ],
       labelOf,
     )
-    expect(rows.map((r) => (r.kind === 'command' ? r.command.id : r.suggestion.kind))).toEqual([
-      'settings',
-      'tab',
-      'search',
-    ])
+    expect(
+      rows.map((r) =>
+        r.kind === 'command' ? r.command.id : r.kind === 'suggestion' ? r.suggestion.kind : r.kind,
+      ),
+    ).toEqual(['settings', 'tab', 'search'])
     expect(paletteRows('', commands, [], labelOf)).toHaveLength(3)
     expect(paletteRows('zzz', commands, [], labelOf)).toEqual([])
   })

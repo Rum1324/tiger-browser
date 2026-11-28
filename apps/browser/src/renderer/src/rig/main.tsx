@@ -161,6 +161,8 @@ function OverlayLayer({
     width: bounds?.width ?? '100vw',
     height: bounds?.height ?? '100vh',
     transform: 'translateZ(0)',
+    // The overlay is a native view above every pixel of the main view (the edges' z-index included).
+    zIndex: 1000,
     visibility: open ? 'visible' : 'hidden',
   }
   return (

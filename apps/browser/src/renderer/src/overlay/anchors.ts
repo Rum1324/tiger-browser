@@ -36,6 +36,8 @@ export function popoverAt(
   size: keyof typeof POPOVER_SIZES,
   side: 'below' | 'above' | 'start' | 'end' = 'below',
   align: 'start' | 'end' = 'end',
+  /** 6 px under the trigger (DESIGN.md 5.5, 10.5); the Space menu sits 4 px under its header. */
+  offset = 6,
 ): Placement {
   return {
     mode: 'popover',
@@ -43,6 +45,7 @@ export function popoverAt(
     size: POPOVER_SIZES[size],
     side,
     align,
+    offset,
   }
 }
 

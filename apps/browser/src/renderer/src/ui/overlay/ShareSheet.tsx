@@ -102,9 +102,13 @@ export function ShareSheet() {
               {readers.map((r) => (
                 <Who
                   key={r.id}
-                  mark={<Avatar name={r.name} avatarUrl={r.avatarUrl} size={20} me={r.me} decorative />}
+                  mark={
+                    <Avatar name={r.name} avatarUrl={r.avatarUrl} size={20} me={r.me} decorative />
+                  }
                   name={r.name}
-                  note={t(r.me ? 'sheet.you' : r.role === 'owner' ? 'members.owner' : 'members.member')}
+                  note={t(
+                    r.me ? 'sheet.you' : r.role === 'owner' ? 'members.owner' : 'members.member',
+                  )}
                 />
               ))}
             </ul>
@@ -121,7 +125,11 @@ export function ShareSheet() {
                 note={t('members.member')}
               />
             )}
-            <Who mark={<Seal size={20} ai />} name={t('share.server')} note={t('share.server.note')} />
+            <Who
+              mark={<Seal size={20} ai />}
+              name={t('share.server')}
+              note={t('share.server.note')}
+            />
             {p.audience.companies.length ? (
               <Who
                 mark={

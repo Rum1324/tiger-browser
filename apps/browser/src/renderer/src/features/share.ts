@@ -189,7 +189,12 @@ export function shareActions(
           void client.spaces.loadDetail(target)
         const flow = client.share.store.getState()
         const existing = flow.phase === 'preview' ? flow.existing : null
-        if (existing && flow.phase === 'preview' && flow.changed && previous?.itemId !== existing.itemId) {
+        if (
+          existing &&
+          flow.phase === 'preview' &&
+          flow.changed &&
+          previous?.itemId !== existing.itemId
+        ) {
           const itemId = existing.itemId
           previous = { itemId, version: existing.versionNumber, markdown: '' }
           client.items.detail(itemId).then(

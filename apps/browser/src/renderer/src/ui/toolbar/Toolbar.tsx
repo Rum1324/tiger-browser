@@ -30,8 +30,14 @@ export function Toolbar({ actions }: { actions?: ReactNode }) {
   const canBack = routed || (onPage && !!tab?.canGoBack)
   const canForward = onPage && !!tab?.canGoForward
   const canReload = onPage && !!tab && tab.url !== ''
+  // Space home and an item are the Space's own pages: no ask button there (shots 04, 21).
   const showAsk =
-    !tabs.privateWindow && status === 'signedIn' && !!space && share.state !== 'private'
+    !tabs.privateWindow &&
+    status === 'signedIn' &&
+    !!space &&
+    share.state !== 'private' &&
+    surface.name !== 'item' &&
+    surface.name !== 'space-home'
   return (
     <div className="toolbar" data-testid="toolbar">
       <div className="nav">

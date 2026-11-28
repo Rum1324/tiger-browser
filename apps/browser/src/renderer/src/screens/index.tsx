@@ -1,11 +1,13 @@
 import type { ComponentType, ReactNode } from 'react'
 import type { SurfaceName } from '../app/router'
 import { PanelShell } from '../ui/panel/PanelShell'
+import { ItemDetail } from '../ui/screens/ItemDetail'
 import { NewTab } from '../ui/screens/NewTab'
 import { PageMessage } from '../ui/screens/PageMessage'
 import { Sidebar } from '../ui/sidebar/Sidebar'
 import { PageCard } from '../ui/stage/PageCard'
 import { Toolbar } from '../ui/toolbar/Toolbar'
+import { ToolbarActions } from '../ui/toolbar/ToolbarActions'
 import { SurfacePlaceholder } from './placeholders'
 
 /**
@@ -21,7 +23,7 @@ export const regionContent: {
   stageCard: ComponentType<{ children: ReactNode }>
 } = {
   sidebar: Sidebar,
-  toolbar: Toolbar,
+  toolbar: () => <Toolbar actions={<ToolbarActions />} />,
   askPanel: PanelShell,
   stageCard: PageCard,
 }
@@ -30,7 +32,7 @@ export const regionContent: {
 export const surfaceScreens: Record<Exclude<SurfaceName, 'page'>, ComponentType> = {
   'space-home': SurfacePlaceholder,
   settings: SurfacePlaceholder,
-  item: SurfacePlaceholder,
+  item: ItemDetail,
   'new-tab': NewTab,
   'page-problem': PageMessage,
   'sign-in': SurfacePlaceholder,

@@ -256,7 +256,7 @@ export const ja = {
 
   // ── Item detail ──
   'item.title': '共有アイテム',
-  'item.source': '出典',
+  'item.source': '出どころ',
   'item.versions': '版の履歴',
   'item.back': '戻る',
 
@@ -482,7 +482,8 @@ export const ja = {
   'sheet.same': '第{version}版と同じ内容です',
   'sheet.truncated': '長いため600,000字で切り詰めました',
   'sheet.md': '送る内容',
-  'sheet.omit.google-sheet': '送らないもの：数式（計算結果の値だけを送ります）、ほかのシート、コメント、編集履歴。',
+  'sheet.omit.google-sheet':
+    '送らないもの：数式（計算結果の値だけを送ります）、ほかのシート、コメント、編集履歴。',
   'sheet.omit.google-doc': '送らないもの：画像の中身（説明文だけを送ります）、コメント、編集履歴。',
   'sheet.omit.google-slides': '送らないもの：画像の中身、コメント、編集履歴。',
   'sheet.omit.pdf': '送らないもの：画像の中身と、文字として読み取れない部分。',
@@ -501,7 +502,8 @@ export const ja = {
   'sheet.after': '共有したあと',
   'sheet.after.first': '第1版として保存します。',
   'sheet.after.noAuto': 'ページを編集しても、自動では送りません。新しい版も同じ確認をします。',
-  'sheet.after.unshare': 'いつでも解除できます。本文・版・検索用データを消し、台帳の記録だけが残ります。',
+  'sheet.after.unshare':
+    'いつでも解除できます。本文・版・検索用データを消し、台帳の記録だけが残ります。',
   'sheet.after.version': '第{version}版として保存します。これからの回答は第{version}版を読みます。',
   'sheet.after.citations': '過去の回答の引用は、読んだ版（第{version}版）を指したままです。',
   'sheet.after.unshareAll': '解除すると、すべての版が消えます。',
@@ -528,7 +530,8 @@ export const ja = {
   'attach.full': '添付できるのは{max}ページまでです。',
   'attach.reconfirm.label': '送り先が変わった添付を確かめる',
   'attach.reconfirm.title': '新しい送り先に添付する内容',
-  'attach.reconfirm.note': 'モデルを変えたので、送り先が{company}に変わりました。この内容を{company}に送ってよいか、もう一度確かめてください。',
+  'attach.reconfirm.note':
+    'モデルを変えたので、送り先が{company}に変わりました。この内容を{company}に送ってよいか、もう一度確かめてください。',
   'attach.reconfirm.drop': '添付をはずす',
   'unshare.title': '「{title}」の共有を解除しますか',
   'unshare.gone': '消えるもの',
@@ -544,6 +547,74 @@ export const ja = {
   'unshare.kept.page': '元のページ。何も変わりません',
   'unshare.note': 'メンバーがすでに読んだ内容や、書き出したドキュメントからは消せません。',
   'unshare.busy': '解除しています…',
+  'sharedMenu.view': '共有した内容を見る',
+  'sharedMenu.ledger': '台帳で見る',
+  'sharedMenu.check': '更新を確認',
+  'sharedMenu.checked': '最終確認{minutes}分前',
+  'sharedMenu.checkedNow': '最終確認たった今',
+  'sharedMenu.neverChecked': 'まだ確認していません',
+  'sharedMenu.unshare': '共有を解除…',
+  'item.crumb': '共有したページ',
+  'item.heading': 'スペースが持っている本文',
+  'item.only':
+    'メンバーとAIが読むのは、この文章だけです。画像の中身、コメント、編集履歴は入っていません。',
+  'item.only.google-sheet':
+    'メンバーとAIが読むのは、この文章だけです。数式、ほかのシート、コメント、編集履歴は入っていません。',
+  'item.only.pdf':
+    'メンバーとAIが読むのは、この文章だけです。画像の中身と、文字として読み取れない部分は入っていません。',
+  'item.only.web':
+    'メンバーとAIが読むのは、この文章だけです。画像の中身、ページのメニューや広告は入っていません。',
+  'item.versionsNote':
+    '本文を表示できるのは、いまの版です。過去の回答の引用は、読んだ版を指したままです。',
+  'item.sharer': '共有した人',
+  'item.unshareNote':
+    '解除すると、本文とすべての版、検索用のデータが消えます。台帳の記録だけが残ります。',
+  'item.unshareWho': '解除できるのは、共有した人とオーナーです。',
+  'item.indexing': '検索の準備をしています。AIは、まだこの版を読めません。',
+  'item.failed': '検索の準備ができませんでした。',
+  'item.backToLedger': '台帳に戻る',
+  'item.gone':
+    'この共有は解除されました。本文とすべての版は削除済みです。台帳には記録だけが残っています。',
+  'item.goneNote': '本文は削除済み',
+  'item.loadFailed': '本文を読み込めませんでした。',
+  'palette.group.openTabs': '開いているタブ',
+  'palette.group.shared': 'スペースの共有',
+  'palette.group.searchAsk': '検索と質問',
+  'palette.ask': '「{query}」をスペースに聞く',
+  'palette.askNote': '共有{count}件から答えます',
+  'palette.search': '「{query}」を検索',
+  'palette.switchTab': 'タブに切り替え',
+  'palette.foot.choose': '選ぶ',
+  'palette.foot.open': '開く',
+  'palette.foot.ask': 'スペースに聞く',
+  'palette.foot.scope': '探すのは題名とアドレスです',
+  'permission.request.microphone': 'マイクの使用を求めています',
+  'permission.request.camera': 'カメラの使用を求めています',
+  'permission.request.camera-and-microphone': 'カメラとマイクの使用を求めています',
+  'permission.request.notifications': '通知の送信を求めています',
+  'permission.request.geolocation': '現在地の利用を求めています',
+  'permission.request.clipboard-read': 'クリップボードの読み取りを求めています',
+  'permission.request.screen-capture': '画面の共有を求めています',
+  'permission.note.microphone':
+    '許可すると、このサイトがマイクの音声を受け取ります。Tigerとスペースには送られません。',
+  'permission.note.camera':
+    '許可すると、このサイトがカメラの映像を受け取ります。Tigerとスペースには送られません。',
+  'permission.note.camera-and-microphone':
+    '許可すると、このサイトがカメラの映像とマイクの音声を受け取ります。Tigerとスペースには送られません。',
+  'permission.note.notifications': '許可すると、このサイトが通知を表示できます。',
+  'permission.note.geolocation':
+    '許可すると、このサイトがこのMacのおおよその現在地を受け取ります。',
+  'permission.note.clipboard-read': '許可すると、このサイトがコピーした内容を読めます。',
+  'permission.note.screen-capture':
+    '許可すると、共有する画面やウインドウを選ぶmacOSの画面が開きます。毎回たずねます。',
+  'permission.site': '求めているサイト',
+  'permission.dialog': 'サイトからの許可の求め',
+  'downloads.progress': '{received} / {total} MB',
+  'downloads.cancelNamed': '{name}のダウンロードをキャンセル',
+  'downloads.showNamed': '{name}をフォルダに表示',
+  'downloads.note':
+    'ファイルは、このMacの「ダウンロード」フォルダに保存します。スペースには共有されません。',
+  'downloads.button': 'ダウンロード：{percent}%',
 } as const
 
 export type UiKey = keyof typeof ja

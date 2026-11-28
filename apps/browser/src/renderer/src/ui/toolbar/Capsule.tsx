@@ -1,3 +1,4 @@
+import type { ShareLocation } from '@tiger/client'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useLocale, useServices, useT } from '../../app/context'
 import type { Surface } from '../../app/router'
@@ -6,9 +7,11 @@ import { useNow } from '../../app/useNow'
 import { useNotice } from '../../features/notice'
 import { useOmnibox } from '../../features/omnibox'
 import { type PageShareState, usePageShare, usePageShareActions } from '../../features/page-share'
-import { presentSharedPageMenu } from '../../features/presenters'
+import { usePermissionPrompts } from '../../features/permissions'
+import { presentSharedPageMenu, reopenPermission } from '../../features/presenters'
 import { useSpaces } from '../../features/spaces'
 import { useTabs } from '../../features/tabs'
+import { canUnshare, presentUnshare } from '../../features/unshare'
 import type { Translate } from '../../i18n'
 import { formatWhen, urlParts } from '../../lib/format'
 import { useStore } from '../../lib/store'
@@ -17,6 +20,7 @@ import { Notice } from '../components/Notice'
 import { Seal, sealChar } from '../components/Seal'
 import { cx } from '../cx'
 import { Icon, type IconName } from '../icons/Icon'
+import { permissionIcon } from '../overlay/PermissionPopover'
 
 /**
  * The capsule (DESIGN.md 5.2, U-M2): where the page is (left: the URL only, the registrable domain in
@@ -27,6 +31,8 @@ import { Icon, type IconName } from '../icons/Icon'
 export function Capsule() {
   const t = useT()
   const omnibox = useOmnibox()
+  const services = useServices()
+  const asking = usePermissionPrompts().current
   const { surface } = useSurface()
   const input = useRef<HTMLInputElement>(null)
   const [focused, setFocused] = useState(false)
@@ -38,18 +44,34 @@ export function Capsule() {
       input.current?.select()
     }
   }, [omnibox.focusRequest])
-  const where = whereText(surface, tabs.activeTab?.url ?? '', space?.name ?? null, t)
+  const itemTitle = useStore(services.client.items.store, (s) =>
+    surface.name === 'item' ? (s.items.find((i) => i.id === surface.itemId)?.title ?? null) : null,
+  )
+  const where = whereText(surface, tabs.activeTab?.url ?? '', space?.name ?? null, t, itemTitle)
   const showDrawn = !focused && where.kind !== 'empty'
   return (
-    <div className={cx('capsule', focused && 'is-focus')}>
+    <div className={cx('capsule', focused && 'is-focus')} data-overlay-anchor="address">
       <div className="where">
+        {asking && !focused ? (
+          <button
+            type="button"
+            className="url-perm"
+            data-testid="url-perm"
+            aria-label={t('permission.waiting')}
+            title={t(`permission.request.${asking.permission}`)}
+            onClick={() => reopenPermission(services, asking.requestId)}
+          >
+            <Icon name={permissionIcon(asking.permission)} size={14} />
+            <i />
+          </button>
+        ) : null}
         {showDrawn ? <DrawnUrl where={where} /> : null}
         <input
           ref={input}
           className={cx('url-input', showDrawn && 'is-under')}
           data-testid="address"
           aria-label={t('address.label')}
-          placeholder={t('address.placeholder')}
+          placeholder={showDrawn ? undefined : t('address.placeholder')}
           value={focused ? omnibox.text : where.kind === 'url' ? where.url : ''}
           spellCheck={false}
           autoComplete="off"
@@ -81,7 +103,13 @@ type Where =
   | { kind: 'url'; url: string; parts: ReturnType<typeof urlParts> }
   | { kind: 'internal'; place: string; detail: string | null }
 
-function whereText(surface: Surface, url: string, spaceName: string | null, t: Translate): Where {
+function whereText(
+  surface: Surface,
+  url: string,
+  spaceName: string | null,
+  t: Translate,
+  itemTitle: string | null = null,
+): Where {
   switch (surface.name) {
     case 'new-tab':
     case 'first-run':
@@ -102,7 +130,12 @@ function whereText(surface: Surface, url: string, spaceName: string | null, t: T
         ),
       }
     case 'item':
-      return { kind: 'internal', place: spaceName ?? '', detail: t('home.ledger') }
+      // 「資金調達 2027 / 台帳 / 投資家向けピッチ v3」 (11.17)
+      return {
+        kind: 'internal',
+        place: spaceName ?? '',
+        detail: itemTitle ? `${t('home.ledger')} / ${itemTitle}` : t('home.ledger'),
+      }
     default:
       return url ? { kind: 'url', url, parts: urlParts(url) } : { kind: 'empty' }
   }
@@ -171,6 +204,7 @@ export function StateCluster() {
   const { current: space } = useSpaces()
   const note = problemNote(surface)
   const overlayOpen = useStore(services.overlay.store, (o) => o.open?.surface ?? null)
+  const checkedAt = useStore(services.pageShare.store, (m) => m.checkedAt)
   const attach = share.attached ? (
     <span className="st-attach">
       <Icon name="frame" />
@@ -235,6 +269,34 @@ export function StateCluster() {
   }
 
   const s = share as PageShareState
+  // The menu behind 「共有中」 (10.5, 15.2 item 9), for a page the Space holds (fresh or stale).
+  const openMenu = (location: ShareLocation, stale: boolean) => {
+    const at = s.tabId ? checkedAt[`${s.tabId}|${location.urlKey}`] : undefined
+    void presentSharedPageMenu(services, {
+      stale,
+      canUnshare: canUnshare(services.client, {
+        sharedBy: location.sharedBy,
+        spaceId: location.spaceId,
+      }),
+      checkedMinutesAgo: at === undefined ? null : Math.floor((Date.now() - at) / 60_000),
+    }).then((choice) => {
+      if (choice === 'open-item') go({ name: 'item', itemId: location.itemId })
+      else if (choice === 'share-version') void actions.share()
+      else if (choice === 'ledger') go({ name: 'space-home', section: 'items' })
+      else if (choice === 'check') void actions.checkStale()
+      else if (choice === 'unshare')
+        void presentUnshare(services.client, services.overlay, location.itemId)
+    })
+  }
+  // 「共有しています…」 until the server answers; a send cannot be cancelled (6.1).
+  if (s.sharing === 'sending')
+    return wrap(
+      'st--local',
+      <span className="st-main">
+        <span className="st-label st-label--quiet">{t('share.sending')}</span>
+      </span>,
+      'sending',
+    )
   switch (s.state) {
     case 'none':
       return null
@@ -314,18 +376,7 @@ export function StateCluster() {
           data-overlay-anchor="page-state"
           aria-label={t('pageState.label')}
           aria-haspopup="menu"
-          onClick={() =>
-            void presentSharedPageMenu(services, {
-              canUnshare:
-                s.location.sharedBy.id === services.client.session.store.getState().user?.id ||
-                space?.myRole === 'owner',
-            }).then((choice) => {
-              if (choice === 'open-item') go({ name: 'item', itemId: s.location.itemId })
-              else if (choice === 'share-version') void actions.share()
-              else if (choice === 'space-home') go({ name: 'space-home', section: 'items' })
-              else if (choice === 'unshare') go({ name: 'item', itemId: s.location.itemId })
-            })
-          }
+          onClick={() => openMenu(s.location, false)}
         >
           <Seal size={20} hue={s.space.hue} char={sealChar(s.space.name)} />
           <span className="st-label">{t('pageState.fresh')}</span>
@@ -348,7 +399,14 @@ export function StateCluster() {
       return wrap(
         'st--stale',
         <>
-          <span className="st-main">
+          <button
+            type="button"
+            className={cx('st-main', overlayOpen === 'menu' && 'is-open')}
+            data-overlay-anchor="page-state"
+            aria-label={t('pageState.label')}
+            aria-haspopup="menu"
+            onClick={() => openMenu(s.location, true)}
+          >
             <Seal size={20} hue={s.space.hue} char={sealChar(s.space.name)} hollow />
             <span className="st-label">
               {t('pageState.stale', { version: s.location.versionNumber })}
@@ -358,10 +416,11 @@ export function StateCluster() {
                 {t(note === 'stopped' ? 'pageState.stopped' : 'pageState.staleNote')}
               </span>
             )}
-          </span>
+          </button>
           {act(t('pageState.shareNewVersion'), () => void actions.share(), { solid: true })}
         </>,
         'stale',
+        true,
       )
     case 'elsewhere': {
       const other = s.spaces[0]
@@ -402,8 +461,14 @@ export function StateCluster() {
           <span className="st-main">
             {space ? <Seal size={20} hue={space.hue} char={sealChar(space.name)} /> : null}
             <span className="st-label">{label}</span>
-            {s.outcome === 'unchanged' ? null : (
-              <Byline parts={[t('byline.version', { version: s.item.currentVersion.number })]} />
+            {s.outcome === 'unchanged' || share.attached ? null : (
+              <Byline
+                parts={[
+                  s.item.sharedBy.name,
+                  t('byline.version', { version: s.item.currentVersion.number }),
+                  formatWhen(s.item.updatedAt, now, locale),
+                ]}
+              />
             )}
           </span>
           {s.canUndo ? (

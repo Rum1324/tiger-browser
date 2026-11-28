@@ -51,7 +51,10 @@ export function changedLines(next: readonly string[], prev: readonly string[]): 
       flush()
       i++
       j++
-    } else if (j < m && (i >= n || (lcs[i * w + j + 1] as number) >= (lcs[(i + 1) * w + j] as number))) {
+    } else if (
+      j < m &&
+      (i >= n || (lcs[i * w + j + 1] as number) >= (lcs[(i + 1) * w + j] as number))
+    ) {
       removed.push(prev[j] as string)
       j++
     } else {

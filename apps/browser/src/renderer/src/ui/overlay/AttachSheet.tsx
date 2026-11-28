@@ -70,7 +70,9 @@ export function AttachSheet() {
           <ul className="whos">
             {p.me ? (
               <Who
-                mark={<Avatar name={p.me.name} avatarUrl={p.me.avatarUrl} size={20} me decorative />}
+                mark={
+                  <Avatar name={p.me.name} avatarUrl={p.me.avatarUrl} size={20} me decorative />
+                }
                 name={p.me.name}
                 note={t('attach.onlyYou')}
               />
@@ -88,7 +90,9 @@ export function AttachSheet() {
             {held ? <li>{t('attach.after.held', { version: held.version })}</li> : null}
           </ul>
         </SideSection>
-        <SheetFoot note={p.full && !again ? t('attach.full', { max: p.max }) : captureNote(t, page)}>
+        <SheetFoot
+          note={p.full && !again ? t('attach.full', { max: p.max }) : captureNote(t, page)}
+        >
           <Button onClick={() => api.emit({ type: 'cancel' })}>
             {t(again ? 'attach.reconfirm.drop' : 'common.cancel')}
           </Button>

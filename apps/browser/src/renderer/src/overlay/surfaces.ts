@@ -29,6 +29,8 @@ export interface MenuItemSpec {
   disabled?: boolean
   /** Draw a rule above this item. */
   separatorBefore?: boolean
+  /** The glyph in the item's 28 px column (an IconName). */
+  icon?: string
 }
 
 export interface ConfirmProps {
@@ -54,7 +56,11 @@ export interface ModelPickerProps {
 
 export interface OverlaySurfaceMap {
   palette: { props: PaletteProps; result: PaletteChoice; event: never }
-  menu: { props: { items: MenuItemSpec[] }; result: string; event: never }
+  menu: {
+    props: { items: MenuItemSpec[]; className?: string; label?: string }
+    result: string
+    event: never
+  }
   confirm: { props: ConfirmProps; result: true; event: never }
   share: { props: ShareSheetProps; result: never; event: ShareSheetEvent }
   attach: { props: AttachView; result: never; event: AttachSheetEvent }

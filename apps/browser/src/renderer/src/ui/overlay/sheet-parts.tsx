@@ -111,3 +111,18 @@ export function Who({ mark, name, note }: { mark: ReactNode; name: ReactNode; no
     </li>
   )
 }
+
+/** The line under an item's stored text: what members and the AI do not read (11.17). */
+export function itemOnlyKey(type: SourceType): UiKey {
+  switch (type) {
+    case 'google-sheet':
+      return 'item.only.google-sheet'
+    case 'google-doc':
+    case 'google-slides':
+      return 'item.only'
+    case 'pdf':
+      return 'item.only.pdf'
+    default:
+      return 'item.only.web'
+  }
+}

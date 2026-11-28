@@ -27,14 +27,19 @@ export async function presentMenu(
   items: MenuItemSpec[],
   anchor: string,
   side: 'below' | 'above' = 'below',
+  opts: { className?: string; label?: string; width?: number } = {},
 ): Promise<string | null> {
   const height = Math.min(
     480,
-    16 + items.length * 32 + items.filter((i) => i.separatorBefore).length * 9,
+    16 +
+      items.reduce((h, i) => h + (i.detail ? 44 : 32), 0) +
+      items.filter((i) => i.separatorBefore).length * 9,
   )
-  const placement = popoverAt(anchor, 'menu', side)
-  if (placement.mode === 'popover') placement.size = { width: placement.size.width, height }
-  const outcome = await s.overlay.open('menu', { items }, placement).outcome
+  const placement = popoverAt(anchor, 'menu', side, 'end', anchor === 'space-menu' ? 4 : 6)
+  if (placement.mode === 'popover')
+    placement.size = { width: opts.width ?? placement.size.width, height }
+  const { width: _w, ...props } = opts
+  const outcome = await s.overlay.open('menu', { items, ...props }, placement).outcome
   return outcome.status === 'result' ? outcome.value : null
 }
 
@@ -162,30 +167,56 @@ export async function presentExportMenu(
   return id === 'google' || id === 'copy' || id === 'file' ? id : null
 }
 
-export type SharedPageChoice = 'open-item' | 'share-version' | 'unshare' | 'space-home'
+export type SharedPageChoice = 'open-item' | 'share-version' | 'unshare' | 'ledger' | 'check'
 
-/** The menu behind 「共有中」 in the capsule (component sheet): what can be done with the item. */
+/**
+ * The items of the menu behind 「共有中」 (DESIGN.md 10.5, 15.2 item 9): 共有した内容を見る, 台帳で見る,
+ * 更新を確認 with when it was last checked, then 共有を解除… for the sharer or an owner only. When
+ * the page is stale it starts with 新しい版を共有…. Pure.
+ */
+export function sharedPageMenuItems(
+  t: Translate,
+  opts: { stale: boolean; canUnshare: boolean; checkedMinutesAgo: number | null },
+): MenuItemSpec[] {
+  const checked =
+    opts.checkedMinutesAgo === null
+      ? t('sharedMenu.neverChecked')
+      : opts.checkedMinutesAgo < 1
+        ? t('sharedMenu.checkedNow')
+        : t('sharedMenu.checked', { minutes: opts.checkedMinutesAgo })
+  const items: MenuItemSpec[] = []
+  if (opts.stale)
+    items.push({ id: 'share-version', icon: 'cross', label: t('pageState.shareNewVersion') })
+  items.push(
+    { id: 'open-item', icon: 'reader', label: t('sharedMenu.view') },
+    { id: 'ledger', icon: 'keep', label: t('sharedMenu.ledger') },
+    { id: 'check', icon: 'retry', label: t('sharedMenu.check'), detail: checked },
+  )
+  if (opts.canUnshare)
+    items.push({
+      id: 'unshare',
+      icon: 'uncross',
+      label: t('sharedMenu.unshare'),
+      separatorBefore: true,
+    })
+  return items
+}
+
+/** The menu behind 「共有中」 in the capsule, under the state button, right edges aligned. */
 export async function presentSharedPageMenu(
   s: AppServices,
-  opts: { canUnshare: boolean },
+  opts: { stale: boolean; canUnshare: boolean; checkedMinutesAgo: number | null },
 ): Promise<SharedPageChoice | null> {
   const t = tOf(s)
-  const id = await presentMenu(
-    s,
-    [
-      { id: 'open-item', label: t('ledger.open') },
-      { id: 'share-version', label: t('pageState.shareNewVersion') },
-      { id: 'space-home', label: t('command.spaceHome') },
-      {
-        id: 'unshare',
-        label: t('ledger.unshare'),
-        disabled: !opts.canUnshare,
-        separatorBefore: true,
-      },
-    ],
-    'page-state',
-  )
-  return id === 'open-item' || id === 'share-version' || id === 'unshare' || id === 'space-home'
+  const id = await presentMenu(s, sharedPageMenuItems(t, opts), 'page-state', 'below', {
+    width: 260,
+    label: t('pageState.label'),
+  })
+  return id === 'open-item' ||
+    id === 'share-version' ||
+    id === 'unshare' ||
+    id === 'ledger' ||
+    id === 'check'
     ? id
     : null
 }
@@ -210,7 +241,7 @@ export function bindPermissionPrompts(s: AppServices): () => void {
       .open(
         'permission',
         { request: req, canRemember: canRemember(req) },
-        popoverAt('address', 'permission'),
+        popoverAt('address', 'permission', 'below', 'start'),
       )
       .outcome.then((o) => {
         showing = null
@@ -311,7 +342,11 @@ export function usePresenters() {
       createSpace: () => presentCreateSpace(s),
       modelPicker: () => presentModelPicker(s),
       exportMenu: (anchor?: string) => presentExportMenu(s, anchor),
-      sharedPageMenu: (opts: { canUnshare: boolean }) => presentSharedPageMenu(s, opts),
+      sharedPageMenu: (opts: {
+        stale: boolean
+        canUnshare: boolean
+        checkedMinutesAgo: number | null
+      }) => presentSharedPageMenu(s, opts),
       reopenPermission: (requestId: string) => reopenPermission(s, requestId),
     }),
     [s],

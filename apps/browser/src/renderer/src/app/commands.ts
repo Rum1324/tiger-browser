@@ -30,7 +30,7 @@ export type CommandId =
   | 'sign-out'
   | `switch-space:${string}`
 
-export type PaletteGroup = 'commands' | 'tabs' | 'history' | 'bookmarks' | 'go'
+export type PaletteGroup = 'commands' | 'tabs' | 'shared' | 'history' | 'bookmarks' | 'go'
 
 export interface CommandDescriptor {
   id: CommandId
@@ -47,6 +47,10 @@ export type PaletteChoice =
   | { kind: 'command'; id: CommandId }
   | { kind: 'suggestion'; suggestion: Suggestion }
   | { kind: 'text'; text: string }
+  /** A shared item of the Space: its detail (21). */
+  | { kind: 'item'; itemId: string }
+  /** Ask the Space: the panel opens with the text in its composer; the palette never sends. */
+  | { kind: 'ask'; text: string }
 
 /** The commands that make sense right now (a private window cannot share, signed out cannot ask…). */
 export function availableCommands(s: AppServices): CommandDescriptor[] {
@@ -209,6 +213,15 @@ export function runPaletteChoice(s: AppServices, choice: PaletteChoice): void {
     else if (activeId) quiet(s.bridge.invoke('tabs.navigate', { tabId: activeId, input: sg.url }))
     else quiet(s.bridge.invoke('tabs.create', { input: sg.url }))
     s.router.go({ name: 'page' })
+    return
+  }
+  if (choice.kind === 'item') {
+    s.router.go({ name: 'item', itemId: choice.itemId })
+    return
+  }
+  if (choice.kind === 'ask') {
+    s.composerSeed.put(choice.text)
+    s.layout.setPanelOpen(true)
     return
   }
   const text = choice.text.trim()

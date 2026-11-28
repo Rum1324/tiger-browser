@@ -1,8 +1,11 @@
 import { registerOverlaySurface } from '../../overlay/registry'
+import { AttachSheet } from './AttachSheet'
 import { BlockedReasonPopover } from './BlockedReason'
 import { ConfirmDialog } from './ConfirmDialog'
-import { AttachSheet } from './AttachSheet'
+import { DownloadsPopover } from './DownloadsPopover'
 import { MenuSurface } from './MenuSurface'
+import { Palette } from './Palette'
+import { PermissionPopover } from './PermissionPopover'
 import { ShareSheet } from './ShareSheet'
 import { UnshareDialog } from './UnshareDialog'
 
@@ -16,3 +19,6 @@ registerOverlaySurface('confirm', ConfirmDialog)
 registerOverlaySurface('share', ShareSheet)
 registerOverlaySurface('attach', AttachSheet)
 registerOverlaySurface('unshare', UnshareDialog)
+registerOverlaySurface('palette', Palette)
+registerOverlaySurface('downloads', DownloadsPopover)
+registerOverlaySurface('permission', PermissionPopover)

@@ -2,6 +2,23 @@
    permission, item detail). Values come from DESIGN.md and tokens.css; class names follow the
    prototype where it has one. Each rule says why it is not in the ported files. */
 
+/* A modal given the stage's rectangle (sheet, palette, dialog: DESIGN.md 2.6, 5.5): the scrim covers
+   the stage only and the surface is centred in it, as the prototype's `.overlay` does. The surface
+   box passes clicks through to the scrim, which closes it; only the drawn surface takes them. */
+[data-overlay-root][data-staged] [data-overlay-backdrop] {
+  inset: auto;
+}
+[data-overlay-root][data-mode="modal"][data-staged] [data-overlay-surface] {
+  transform: none;
+  max-width: none;
+  max-height: none;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+[data-overlay-root][data-staged] [data-overlay-surface] > * {
+  pointer-events: auto;
+}
 /* the Markdown box scrolls inside itself in the product (the prototype draws a fixed excerpt) */
 .md {
   overflow: auto;
@@ -89,4 +106,122 @@ button.picker:disabled .i {
   max-height: calc(var(--h-row-dense) * 4);
   overflow-y: auto;
   scrollbar-width: thin;
+}
+
+/* item detail (11.17): the search-preparation line under the byline, with a still dot */
+.itemd-status {
+  margin: calc(var(--sp-3) * -1) 0 var(--sp-5) 28px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+.itemd-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+/* unshared meanwhile: the tombstone sentence replaces the main column */
+.itemd--gone {
+  grid-template-columns: minmax(0, 1fr);
+}
+.itemd-gone {
+  max-width: 560px;
+  margin: var(--sp-5) 0 var(--sp-7) 28px;
+  font-size: var(--fs-13);
+  line-height: var(--lh-body, 1.7);
+  color: var(--ink-2);
+}
+.itemd-gone + .foot-btns {
+  margin-left: 28px;
+}
+
+/* the site-permission mark sits before the drawn URL (10.4): the URL starts after it */
+.where:has(> .url-perm) .url {
+  left: calc(var(--sp-5) + 16px + var(--sp-4));
+}
+.where:has(> .url-perm) .url-input.is-under {
+  visibility: hidden;
+}
+button.url-perm:hover {
+  background: var(--paper-2);
+}
+
+/* the find field holds a real input (10.4) */
+.find-input::placeholder {
+  color: var(--ink-3);
+}
+.find .ibtn--paper {
+  background: none;
+}
+
+/* downloads: each row's text is a button (Return opens a finished file) */
+.dl-text {
+  text-align: start;
+  color: inherit;
+}
+.dl-text[aria-disabled="true"] {
+  cursor: default;
+}
+.dl-text:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--r-key);
+}
+.dls-empty {
+  padding: var(--sp-4) var(--sp-4) var(--sp-5);
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+.dl-text .meter {
+  margin-top: 3px;
+}
+
+/* palette: a real input in the field; an empty result */
+.pal-input::placeholder {
+  color: var(--ink-3);
+}
+.pal-empty {
+  padding: var(--sp-5) var(--sp-6);
+  font-size: var(--fs-12);
+  color: var(--ink-2);
+}
+.pal-row {
+  cursor: default;
+}
+.pal-row .fav {
+  border-radius: 3px;
+}
+
+/* motion of the page lines (DESIGN.md 6.1, 6.2). The ring's arms use the ported .edge-ring--arm
+   (420 ms, --ease-close); a new version's stubs meet in 240 ms; the frame is drawn once round in
+   360 ms, then stands still (no marching). Reduced motion: one 160 ms fade, nothing travels. */
+.edge-ring--lid {
+  animation-duration: var(--dur-move);
+}
+@keyframes frame-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.edge-frame-reveal {
+  fill: none;
+  /* a mask's luminance, not a colour of the UI: white shows the frame where the stroke has passed */
+  stroke: white;
+  stroke-dasharray: 1;
+  animation: frame-draw var(--dur-cross) var(--ease-out) var(--dur-press) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .edge-frame-reveal {
+    stroke-dasharray: none;
+    animation: none;
+  }
+  .edge:has(.edge-frame-reveal) .edge-frame {
+    animation: fade-in var(--dur-fade) var(--ease-out) both;
+  }
 }

@@ -82,7 +82,14 @@ function PalettePlaceholder({ t, bridge }: { t: Translate; bridge: Pick<EngineBr
   const model = useMemo(() => createPaletteModel({ bridge, props: api.props, labelOf }), [api.id])
   useEffect(() => () => model.dispose(), [model])
   const state = useStore(model.store, (s) => s)
-  const label = (r: PaletteRow) => (r.kind === 'command' ? labelOf(r.command) : r.suggestion.title)
+  const label = (r: PaletteRow) =>
+    r.kind === 'command'
+      ? labelOf(r.command)
+      : r.kind === 'suggestion'
+        ? r.suggestion.title
+        : r.kind === 'item'
+          ? r.item.title
+          : r.text
   return (
     <div data-testid="overlay-palette">
       <input
@@ -105,7 +112,7 @@ function PalettePlaceholder({ t, bridge }: { t: Translate; bridge: Pick<EngineBr
         {state.rows.map((row, i) => (
           <div
             tabIndex={-1}
-            key={row.kind === 'command' ? row.command.id : `${row.group}:${row.suggestion.url}`}
+            key={`${row.group}:${row.kind}:${label(row)}`}
             role="option"
             aria-selected={i === state.selected}
             data-row-kind={row.kind}
