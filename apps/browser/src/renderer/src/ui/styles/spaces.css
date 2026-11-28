@@ -59,3 +59,12 @@
   border-bottom: 1px solid var(--line);
   margin-bottom: var(--sp-2);
 }
+
+/* 20b: the capsule's share actions while the server cannot be reached. */
+.st-act:disabled,
+.st-act--solid:disabled {
+  background: var(--paper-3);
+  color: var(--ink-off);
+  box-shadow: none;
+  cursor: default;
+}

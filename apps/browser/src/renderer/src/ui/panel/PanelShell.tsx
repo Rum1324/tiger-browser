@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useT } from '../../app/context'
+import { useServerConnection } from '../../features/connection'
 import { useShareThread } from '../../features/share-thread'
 import { useSpaces } from '../../features/spaces'
 import { useAskPanel } from '../../features/threads'
@@ -17,6 +18,7 @@ export function PanelShell({ children }: { children?: ReactNode }) {
   const ask = useAskPanel()
   const { current: space } = useSpaces()
   const shareThread = useShareThread()
+  const conn = useServerConnection()
   return (
     <div className="panel" data-testid="panel">
       <header className="panel-head">
@@ -33,6 +35,12 @@ export function PanelShell({ children }: { children?: ReactNode }) {
         </Button>
         <IconButton icon="close" paper label={t('ask.close')} onClick={() => ask.setOpen(false)} />
       </header>
+      {conn.down ? (
+        <div className="panel-note panel-note--conn" role="status">
+          <Icon name="offline" size={14} />
+          {t('connection.panel')}
+        </div>
+      ) : null}
       <div className="panel-note">
         <Icon name="person" size={14} />
         <span>{t('ask.private')}</span>

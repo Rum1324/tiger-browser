@@ -146,9 +146,9 @@ export interface OverlaySurfaceMap {
     result: never
     event: { type: 'confirm' } | { type: 'cancel' }
   }
-  /** The built-in protected list (19): categories and their host counts, read-only. */
+  /** The built-in protected list (19): its categories (CaptureBlockReason), read-only. */
   'protected-list': {
-    props: { categories: { key: string; count: number }[] }
+    props: { categories: string[] }
     result: never
     event: never
   }

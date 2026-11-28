@@ -4,7 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useServices } from '../app/context'
 import type { Notice } from '../i18n'
 import { useStore } from '../lib/store'
+import type { AppServices } from '../app/services'
 import { useComposerSeed } from './composer-seed'
+import { isDown } from './connection'
 import { presentModelPicker } from './presenters'
 import { type MessageView, useAskPanel, useSpaceThread } from './threads'
 
@@ -45,6 +47,10 @@ export interface SendInput {
   unconfirmed: number
   /** A post is in flight. */
   busy: boolean
+  /** The server cannot be reached (20b): nothing can be sent. */
+  offline?: boolean
+  /** The last send got no answer and the message is not in the thread (15.2 item 12). */
+  sendFailed?: boolean
 }
 
 /** A Space-thread message asks the AI when it mentions @Tiger. */
@@ -58,7 +64,9 @@ export function sendControl(i: SendInput): SendControl {
     : company
       ? { key: 'ask.sendTo', vars: { company } }
       : { key: 'ask.sendLocal' }
-  const placeholder: Notice = i.streaming
+  const placeholder: Notice = i.offline
+    ? { key: 'ask.offlinePlaceholder' }
+    : i.streaming
     ? { key: 'ask.streamingPlaceholder' }
     : i.budgetExceeded
       ? { key: 'ask.budgetPlaceholder' }
@@ -66,20 +74,23 @@ export function sendControl(i: SendInput): SendControl {
         ? { key: 'ask.placeholder' }
         : { key: 'home.threadPlaceholder' }
   const modelOk = !!i.model?.available
-  const note: Notice | null =
-    toModel && i.unconfirmed > 0
+  const note: Notice | null = i.offline
+    ? null
+    : i.sendFailed
+      ? { key: 'error.send_failed' }
+      : toModel && i.unconfirmed > 0
       ? { key: 'ask.unconfirmedNote' }
       : toModel && !modelOk && !i.budgetExceeded && i.text.trim()
         ? { key: 'ask.noModel' }
         : null
-  const blocked = toModel && (i.budgetExceeded || !modelOk || i.unconfirmed > 0)
+  const blocked = !!i.offline || (toModel && (i.budgetExceeded || !modelOk || i.unconfirmed > 0))
   return {
     label,
     toModel,
     canSend: !i.streaming && !i.busy && !blocked && i.text.trim().length > 0,
     armed: !i.streaming && !i.busy && !blocked,
     placeholder,
-    disabled: i.mode === 'ask' && i.budgetExceeded,
+    disabled: !!i.offline || (i.mode === 'ask' && i.budgetExceeded),
     note,
   }
 }
@@ -105,6 +116,18 @@ export interface ComposerView {
   stop(): void
 }
 
+/** The server cannot be reached (the connection line in the sidebar says since when). */
+function useOffline(): boolean {
+  const { connection } = useServices()
+  return useStore(connection.store, (s) => isDown(s.state))
+}
+
+/** The send failed for want of an answer from the server (send_failed or network). */
+function lostSend(services: AppServices): boolean {
+  const code = services.client.threads.store.getState().mutation.error?.code
+  return code === 'send_failed' || code === 'network'
+}
+
 function useSelectedModel(): ModelInfo | null {
   const { client } = useServices()
   return useStore(client.models.store, (s) => {
@@ -126,6 +149,8 @@ export function useAskComposer(): ComposerView {
   const model = useSelectedModel()
   const modelOpen = useStore(services.overlay.store, (s) => s.open?.surface === 'model-picker')
   const [text, setText] = useState('')
+  const offline = useOffline()
+  const [sendFailed, setSendFailed] = useState(false)
 
   // Take the palette's text once the panel is open (DESIGN.md 15.1 item 1).
   useEffect(() => {
@@ -142,15 +167,21 @@ export function useAskComposer(): ComposerView {
     budgetExceeded: budgetUsedUp(panel.messages),
     unconfirmed: panel.unconfirmed.length,
     busy: panel.busy,
+    offline,
+    sendFailed,
   })
   const send = useCallback(async () => {
     if (!control.canSend) return
     const sent = text
     setText('')
+    setSendFailed(false)
     const ok = await panel.ask(sent)
     // A failed send keeps the text (the client already reconciled a network error).
-    if (!ok) setText((now) => (now ? now : sent))
-  }, [control.canSend, text, panel])
+    if (!ok) {
+      setText((now) => (now ? now : sent))
+      setSendFailed(lostSend(services))
+    }
+  }, [control.canSend, text, panel, services])
   return useMemo(
     () => ({
       text,
@@ -175,6 +206,8 @@ export function useSpaceComposer(threadId: string | null): ComposerView {
   const model = useSelectedModel()
   const modelOpen = useStore(services.overlay.store, (s) => s.open?.surface === 'model-picker')
   const [text, setText] = useState('')
+  const offline = useOffline()
+  const [sendFailed, setSendFailed] = useState(false)
   const control = sendControl({
     mode: 'space',
     text,
@@ -183,14 +216,20 @@ export function useSpaceComposer(threadId: string | null): ComposerView {
     budgetExceeded: budgetUsedUp(thread.messages),
     unconfirmed: 0,
     busy: thread.busy,
+    offline,
+    sendFailed,
   })
   const send = useCallback(async () => {
     if (!control.canSend) return
     const sent = text
     setText('')
+    setSendFailed(false)
     const ok = await thread.post(sent, control.toModel)
-    if (!ok) setText((now) => (now ? now : sent))
-  }, [control, text, thread])
+    if (!ok) {
+      setText((now) => (now ? now : sent))
+      setSendFailed(lostSend(services))
+    }
+  }, [control, text, thread, services])
   return useMemo(
     () => ({
       text,

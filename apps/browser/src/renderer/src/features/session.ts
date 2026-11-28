@@ -15,6 +15,10 @@ export interface SignInView {
   /** Development servers only (AUTH_DEV_LOGIN=1). */
   devLogin(email: string, name: string): Promise<boolean>
   signOut(): Promise<void>
+  /** 「待つのをやめる」: stop waiting for the consent in the system browser. */
+  cancel(): Promise<void>
+  /** An invite waits for the session (「サインインすると、招待を開きます。」). */
+  invitePending: boolean
 }
 
 export function useSignIn(): SignInView {
@@ -24,6 +28,7 @@ export function useSignIn(): SignInView {
     (x) => ({ status: x.status, user: x.user, error: x.error, googleError: x.googleError }),
     shallow,
   )
+  const invitePending = useStore(client.spaces.store, (x) => x.pendingInvite !== null)
   return useMemo(() => {
     const error: Notice | null = s.googleError
       ? { key: googleFlowKey(s.googleError) }
@@ -41,8 +46,10 @@ export function useSignIn(): SignInView {
         return client.session.store.getState().status === 'signedIn'
       },
       signOut: () => client.session.logout(),
+      cancel: () => client.google.cancel(),
+      invitePending,
     }
-  }, [s, client])
+  }, [s, invitePending, client])
 }
 
 /** The realtime connection, for the chrome's quiet status line. */

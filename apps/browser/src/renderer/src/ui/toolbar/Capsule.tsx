@@ -18,6 +18,7 @@ import { useStore } from '../../lib/store'
 import { Byline } from '../components/Byline'
 import { Notice } from '../components/Notice'
 import { Seal, sealChar } from '../components/Seal'
+import { useServerConnection } from '../../features/connection'
 import { cx } from '../cx'
 import { Icon, type IconName } from '../icons/Icon'
 import { permissionIcon } from '../overlay/PermissionPopover'
@@ -112,9 +113,11 @@ function whereText(
 ): Where {
   switch (surface.name) {
     case 'new-tab':
-    case 'first-run':
-    case 'sign-in':
       return { kind: 'empty' }
+    case 'first-run':
+      return { kind: 'internal', place: 'Tiger', detail: t('firstRun.place') }
+    case 'sign-in':
+      return { kind: 'internal', place: 'Tiger', detail: t('signIn.place') }
     case 'settings':
       return { kind: 'internal', place: 'Tiger', detail: t('settings.title') }
     case 'space-home':
@@ -220,6 +223,7 @@ export function StateCluster() {
       </button>
     </span>
   ) : null
+  const conn = useServerConnection()
   const act = (
     label: string,
     onClick: () => void,
@@ -229,6 +233,10 @@ export function StateCluster() {
       <button
         type="button"
         className={cx('st-act', opts.solid && 'st-act--solid')}
+        // Sharing needs the server: off while it cannot be reached; the tooltip says why (20b).
+        disabled={conn.down && opts.icon !== 'retry'}
+        title={conn.down && opts.icon !== 'retry' ? t('connection.panel') : undefined}
+        data-testid={opts.icon === 'retry' ? 'page-state-retry' : 'share-begin'}
         onClick={onClick}
       >
         <Icon name={opts.icon ?? 'cross'} size={14} />

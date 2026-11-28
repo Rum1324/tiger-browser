@@ -57,7 +57,7 @@ export interface SettingsPageView {
 }
 
 export function presentProtectedList(s: AppServices, anchor = 'protected-list'): Promise<void> {
-  const categories = protectedCategories().map((key) => ({ key, count: 0 }))
+  const categories = protectedCategories()
   const placement = popoverAt(anchor, 'popover', 'below', 'start')
   if (placement.mode === 'popover')
     placement.size = { width: 336, height: 64 + categories.length * 30 + 48 }

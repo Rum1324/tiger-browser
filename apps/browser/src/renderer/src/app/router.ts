@@ -43,7 +43,9 @@ export interface SurfaceContext {
 
 /** The surface shown for a route in the current situation. Pure, so it is tested directly. */
 export function resolveSurface(route: Route, ctx: SurfaceContext): Surface {
-  if (!ctx.firstRunDone && route.name !== 'settings') return { name: 'first-run' }
+  // First run (DESIGN.md 11.13, 06): sign in, then create the first Space. Settings stays reachable.
+  if (!ctx.firstRunDone && route.name !== 'settings')
+    return ctx.session === 'signedIn' ? { name: 'first-run' } : { name: 'sign-in' }
   if (NEEDS_SESSION.has(route.name) && ctx.session !== 'signedIn' && ctx.session !== 'booting')
     return { name: 'sign-in' }
   if (route.name === 'page') {

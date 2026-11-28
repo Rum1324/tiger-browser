@@ -3,6 +3,7 @@ import type { EngineBridge } from '@tiger/shared'
 import type { EngineState } from '../engine/engine-state'
 import { type AskUiModel, createAskUi } from '../features/ask-ui'
 import { type ComposerSeedModel, createComposerSeed } from '../features/composer-seed'
+import { type ConnectionModel, createConnectionModel } from '../features/connection'
 import { createFindModel, type FindModel } from '../features/find'
 import { createFocusRegions, type FocusRegions } from '../features/focus-regions'
 import { createNoticeModel, type NoticeModel } from '../features/notice'
@@ -44,6 +45,8 @@ export interface AppServices {
   askUi: AskUiModel
   /** `focus-next-region` across sidebar, toolbar, page and ask panel (null without a document). */
   focusRegions: FocusRegions | null
+  /** The server connection as the chrome shows it (20b). */
+  connection: ConnectionModel
   dispose(): void
 }
 
@@ -93,6 +96,7 @@ export function createAppServices(o: ServicesOptions): AppServices {
   })
 
   const notices = createNoticeModel({ engine: o.engine })
+  const connection = createConnectionModel(o.client)
   const focusRegions = doc
     ? createFocusRegions({
         doc,
@@ -126,7 +130,9 @@ export function createAppServices(o: ServicesOptions): AppServices {
     composerSeed: createComposerSeed(),
     askUi: createAskUi(),
     focusRegions,
+    connection,
     dispose() {
+      connection.dispose()
       for (const off of offs) off()
       pageSlot.dispose()
       overlay.dispose()

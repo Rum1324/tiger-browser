@@ -7,6 +7,7 @@ import { type Notice, type Translate, translator } from '../i18n'
 import { popoverAt, stageModal } from '../overlay/anchors'
 import type { GoogleConnectProps, InviteSheetProps, MenuItemSpec } from '../overlay/surfaces'
 import { bindAttachReconfirm } from './attach'
+import { bindFirstRun } from './first-run'
 import { firstFreeHue } from './hues'
 import { canRemember } from './permissions'
 
@@ -612,6 +613,7 @@ export function bindAutoSurfaces(s: AppServices): () => void {
   const offs = [
     bindPermissionPrompts(s),
     bindInviteOffer(s),
+    bindFirstRun(s),
     bindAttachReconfirm(s.client, s.overlay),
   ]
   return () => {

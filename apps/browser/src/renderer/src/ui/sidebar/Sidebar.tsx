@@ -6,7 +6,8 @@ import { presentCreateSpace, presentSpaceMenu } from '../../features/presenters'
 import { type SidebarTab, type SidebarView, useSidebar } from '../../features/sidebar'
 import { useTabs } from '../../features/tabs'
 import { useEffectiveLayout } from '../../layout/regions'
-import { familyName, formatWhen, hostOf } from '../../lib/format'
+import { useServerConnection } from '../../features/connection'
+import { familyName, formatTime, formatWhen, hostOf } from '../../lib/format'
 import { Avatar } from '../components/Avatar'
 import { IconButton } from '../components/Button'
 import { Byline } from '../components/Byline'
@@ -49,9 +50,12 @@ function FullSidebar({ view }: { view: SidebarView }) {
         <PrivateHead />
       ) : view.space ? (
         <SpaceHead view={view} />
+      ) : view.signedIn ? (
+        <NoSpaceHead />
       ) : (
         <SignedOutHead />
       )}
+      {!view.privateWindow && view.signedIn ? <ConnectionLine /> : null}
       {!view.privateWindow && view.space ? <Shelf view={view} /> : null}
       <Pocket view={view} />
       <Footer view={view} />
@@ -149,6 +153,42 @@ function SignedOutHead() {
         <span className="space-name">{t('sidebar.signedOut')}</span>
         <span className="space-sub">{t('sidebar.noSpaces')}</span>
       </span>
+    </div>
+  )
+}
+
+/** Signed in, before the first Space exists (first run) or after leaving the last one. */
+function NoSpaceHead() {
+  const t = useT()
+  return (
+    <div className="space-head space-head--private">
+      <Seal size={28} plain={<Icon name="plus" />} />
+      <span className="space-head-text">
+        <span className="space-name">{t('sidebar.noSpaceYet')}</span>
+        <span className="space-sub">{t('sidebar.noSpaceYetSub')}</span>
+      </span>
+    </div>
+  )
+}
+
+/**
+ * The connection line under the Space header (20b, DESIGN.md 10.3 and 11.14): while the server
+ * cannot be reached, what is happening and since when; 「接続しました。」 for 4 s once it is back.
+ * Reconnecting is automatic: there is no retry button.
+ */
+function ConnectionLine() {
+  const t = useT()
+  const c = useServerConnection()
+  if (!c.down && c.backAt === null) return null
+  return (
+    <div className="conn" role="status" data-testid="connection" data-state={c.state}>
+      <Icon name={c.down ? 'offline' : 'check'} size={14} />
+      <span className="conn-text">{t(`connection.${c.down ? c.state : 'online'}`)}</span>
+      {c.down && c.since !== null ? (
+        <span className="conn-note">
+          {t('connection.since', { time: formatTime(new Date(c.since).toISOString()) })}
+        </span>
+      ) : null}
     </div>
   )
 }

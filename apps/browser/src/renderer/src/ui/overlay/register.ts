@@ -12,6 +12,7 @@ import { MenuSurface } from './MenuSurface'
 import { ModelMenu } from './ModelMenu'
 import { Palette } from './Palette'
 import { PermissionPopover } from './PermissionPopover'
+import { ProtectedListPopover } from './ProtectedList'
 import { ShareSheet } from './ShareSheet'
 import { ShareThreadSheet } from './ShareThreadSheet'
 import { UnshareDialog } from './UnshareDialog'
@@ -36,3 +37,4 @@ registerOverlaySurface('create-space', CreateSpaceDialog)
 registerOverlaySurface('join-invite', JoinInviteDialog)
 registerOverlaySurface('invite', InviteDialog)
 registerOverlaySurface('member-remove', MemberRemoveDialog)
+registerOverlaySurface('protected-list', ProtectedListPopover)
