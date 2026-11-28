@@ -1,0 +1,61 @@
+/* Product CSS for Spaces, people, settings and entry (16a–16c, 19, 20a, 20b, 06): only what the
+   prototype draws statically and the product needs to make live. Values are tokens. */
+
+/* A dialog wrapped in a <form> (Return submits): the form takes no box of its own, so the overlay
+   centres the dialog as it would without it. */
+.dialog-form {
+  display: contents;
+}
+
+/* 16b: a member row's action, 「•••」 at rest and the named button on hover or focus (the shot's
+   hovered row). The button stays reachable by keyboard; the dots are decoration. */
+.row-act {
+  display: inline-flex;
+  justify-content: flex-end;
+}
+.row-act-btn {
+  display: none;
+}
+.book tr:hover .row-act-btn,
+.book tr:focus-within .row-act-btn {
+  display: inline-flex;
+}
+.book tr:hover .row-act-more,
+.book tr:focus-within .row-act-more {
+  display: none;
+}
+.book--people .book-title .byline {
+  font-feature-settings: normal;
+}
+
+/* The invite column: the field and its note form one block; the link wraps in mono 11. */
+.invite-form {
+  display: flex;
+  flex-direction: column;
+}
+.invite-form .input {
+  max-width: none;
+}
+.side-note--error {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+  color: var(--ink);
+  font-weight: var(--fw-strong);
+}
+.linkbox .side-url {
+  margin: 0;
+  word-break: break-all;
+  user-select: text;
+}
+
+/* The join dialog's one field fills the dialog. */
+.dialog--join .input {
+  max-width: none;
+}
+
+/* The model menu in Settings: 「サーバーの既定に戻す」 above the groups, ruled off. */
+.model-row--server {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--sp-2);
+}

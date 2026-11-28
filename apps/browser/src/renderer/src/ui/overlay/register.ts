@@ -2,8 +2,12 @@ import { registerOverlaySurface } from '../../overlay/registry'
 import { AttachSheet } from './AttachSheet'
 import { BlockedReasonPopover } from './BlockedReason'
 import { ConfirmDialog } from './ConfirmDialog'
+import { CreateSpaceDialog } from './CreateSpaceDialog'
 import { DownloadsPopover } from './DownloadsPopover'
 import { GoogleConnectPopover } from './GoogleConnect'
+import { InviteDialog } from './InviteDialog'
+import { JoinInviteDialog } from './JoinInviteDialog'
+import { MemberRemoveDialog } from './MemberRemoveDialog'
 import { MenuSurface } from './MenuSurface'
 import { ModelMenu } from './ModelMenu'
 import { Palette } from './Palette'
@@ -28,3 +32,7 @@ registerOverlaySurface('permission', PermissionPopover)
 registerOverlaySurface('model-picker', ModelMenu)
 registerOverlaySurface('google-connect', GoogleConnectPopover)
 registerOverlaySurface('share-thread', ShareThreadSheet)
+registerOverlaySurface('create-space', CreateSpaceDialog)
+registerOverlaySurface('join-invite', JoinInviteDialog)
+registerOverlaySurface('invite', InviteDialog)
+registerOverlaySurface('member-remove', MemberRemoveDialog)

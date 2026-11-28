@@ -1,5 +1,6 @@
 import { sha256Hex } from '@tiger/client'
 import type {
+  InvitePreview,
   AuditEvent,
   Bookmark,
   Citation,
@@ -367,6 +368,8 @@ export interface FixtureWorld {
   bookmarks: Bookmark[]
   downloads: Download[]
   pages: Record<string, FixturePage>
+  /** What previewInvite answers; by default the third Space as seen by its owner. */
+  invitePreview?: InvitePreview
   ids: {
     privateThread: string
     spaceThread: string

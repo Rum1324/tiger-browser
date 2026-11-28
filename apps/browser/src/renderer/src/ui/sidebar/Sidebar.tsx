@@ -68,7 +68,10 @@ function SpaceHead({ view }: { view: SidebarView }) {
   if (!space) return null
   const home = surface.name === 'space-home'
   return (
-    <div className={cx('space-head', home && 'is-active', menuOpen && 'is-open')}>
+    <div
+      className={cx('space-head', home && 'is-active', menuOpen && 'is-open')}
+      data-overlay-anchor="space-menu-head"
+    >
       <button
         type="button"
         className="space-home"

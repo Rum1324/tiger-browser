@@ -23,6 +23,7 @@ import { Icon, type IconName } from '../icons/Icon'
 import { Composer } from '../panel/Composer'
 import { AiMessage, PersonMessage } from '../panel/Messages'
 import { sourceIcon, sourceLabelKey } from '../source'
+import { MembersMain, MembersSide } from './SpaceMembers'
 
 /**
  * Space home (DESIGN.md 9 item 1, 10.7; shots 04, 16d, and the members view of 16b in its plain
@@ -41,9 +42,15 @@ export function SpaceHome() {
         <HomeHead home={home} />
         {home.view === 'items' ? <Ledger home={home} /> : null}
         {home.view === 'activity' ? <Activity home={home} /> : null}
-        {home.view === 'members' ? <People home={home} /> : null}
+        {home.view === 'members' ? <MembersMain tabs={<ViewTabs home={home} />} /> : null}
       </section>
-      {home.view === 'activity' ? <UsageSide home={home} /> : <HomeThread home={home} />}
+      {home.view === 'activity' ? (
+        <UsageSide home={home} />
+      ) : home.view === 'members' ? (
+        <MembersSide />
+      ) : (
+        <HomeThread home={home} />
+      )}
     </div>
   )
 }
@@ -62,9 +69,11 @@ function HomeHead({ home }: { home: SpaceHomeView }) {
             <p className="home-sub">{t('home.readers', { names: home.readers.join('、') })}</p>
           ) : null}
         </div>
-        <Button icon="invite" onClick={home.invite}>
-          {t('home.invite')}
-        </Button>
+        {home.view === 'members' ? null : (
+          <Button icon="invite" onClick={home.invite}>
+            {t('home.invite')}
+          </Button>
+        )}
       </header>
     </>
   )
@@ -370,59 +379,6 @@ function UsageSide({ home }: { home: SpaceHomeView }) {
         </ul>
       </section>
     </aside>
-  )
-}
-
-/** メンバー in its plain form: who is in the Space and their role. */
-function People({ home }: { home: SpaceHomeView }) {
-  const t = useT()
-  const locale = useLocale()
-  const now = useNow()
-  return (
-    <>
-      <div className="home-bar">
-        <ViewTabs home={home} />
-      </div>
-      <div className="home-scroll">
-        <table className="book book--people">
-          <thead>
-            <tr>
-              <th>{t('home.members')}</th>
-              <th>{t('members.role')}</th>
-              <th>{t('members.joined')}</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {home.members.map((m) => (
-              <tr key={m.user.id}>
-                <td>
-                  <div className="book-cell">
-                    <Avatar
-                      name={m.user.name}
-                      avatarUrl={m.user.avatarUrl}
-                      size={28}
-                      me={m.user.id === home.meId}
-                      decorative
-                    />
-                    <div className="book-title">
-                      <span>
-                        {m.user.name}
-                        {m.user.id === home.meId ? <Tag>{t('sheet.you')}</Tag> : null}
-                      </span>
-                      <span className="mono">{m.user.email}</span>
-                    </div>
-                  </div>
-                </td>
-                <td>{t(m.role === 'owner' ? 'members.owner' : 'members.member')}</td>
-                <td className="num">{formatWhen(m.joinedAt, now, locale)}</td>
-                <td />
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
   )
 }
 

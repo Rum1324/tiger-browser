@@ -184,6 +184,7 @@ export function createFixtureServer(world: FixtureWorld): FixtureServer {
       return { ok: true }
     },
     previewInvite: () => {
+      if (world.invitePreview) return world.invitePreview
       const s = world.spaces[2] as Space
       const owner = world.members[s.id]?.[0]?.user
       return {

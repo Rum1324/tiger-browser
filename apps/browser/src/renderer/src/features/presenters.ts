@@ -1,13 +1,16 @@
-import { errorKey, googleFlowKey } from '@tiger/client'
-import type { GoogleConnection, ModelRef } from '@tiger/shared'
+import { errorKey, googleFlowKey, parseInviteToken } from '@tiger/client'
+import type { GoogleConnection, ModelRef, SpaceHue } from '@tiger/shared'
 import { useMemo } from 'react'
 import { useServices } from '../app/context'
 import type { AppServices } from '../app/services'
-import { type Translate, translator } from '../i18n'
-import { popoverAt } from '../overlay/anchors'
-import type { GoogleConnectProps, MenuItemSpec } from '../overlay/surfaces'
+import { type Notice, type Translate, translator } from '../i18n'
+import { popoverAt, stageModal } from '../overlay/anchors'
+import type { GoogleConnectProps, InviteSheetProps, MenuItemSpec } from '../overlay/surfaces'
 import { bindAttachReconfirm } from './attach'
+import { firstFreeHue } from './hues'
 import { canRemember } from './permissions'
+
+export { firstFreeHue, SPACE_HUES } from './hues'
 
 /**
  * The surfaces that open from a control or from an engine event rather than from a flow of
@@ -61,36 +64,99 @@ export async function presentMenu(
 export type SpaceMenuChoice =
   | { kind: 'space'; spaceId: string }
   | { kind: 'home' }
+  | { kind: 'members' }
+  | { kind: 'edit' }
   | { kind: 'create' }
   | { kind: 'join' }
   | { kind: 'private-window' }
 
+/** The seal until the contract carries Space.seal: the first character of the name (DESIGN.md 14). */
+const sealChar = (name: string): string => [...name.trim()][0] ?? ''
+
+/**
+ * The Space menu (DESIGN.md 11.5): the Spaces with seal, size and role (the current one checked),
+ * then Space home, members, rename (owners only), new Space, join with a link, private window. Pure
+ * over the store.
+ */
 export function spaceMenuItems(s: AppServices, t: Translate): MenuItemSpec[] {
   const { list, currentSpaceId } = s.client.spaces.store.getState()
-  return [
-    ...list.map((sp) => ({
-      id: `space:${sp.id}`,
-      label: sp.name,
-      detail: t(sp.myRole === 'owner' ? 'members.owner' : 'members.member'),
-      checked: sp.id === currentSpaceId,
-    })),
-    { id: 'home', label: t('command.spaceHome'), separatorBefore: list.length > 0 },
-    { id: 'create', label: t('spaces.create') },
-    { id: 'join', label: t('invite.paste') },
-    { id: 'private-window', label: t('window.newPrivate'), separatorBefore: true },
-  ]
+  const current = list.find((x) => x.id === currentSpaceId)
+  const items: MenuItemSpec[] = list.map((sp, i) => ({
+    id: `space:${sp.id}`,
+    label: sp.name,
+    detail: [
+      t('spaces.memberCount', { count: sp.memberCount }),
+      t('spaces.items', { count: sp.itemCount }),
+      t(sp.myRole === 'owner' ? 'members.owner' : 'members.member'),
+    ].join('・'),
+    checked: sp.id === currentSpaceId,
+    seal: { hue: sp.hue, char: sealChar(sp.name) },
+    section: i === 0 ? t('spaces.title') : undefined,
+    testId: 'space-menu-space',
+  }))
+  if (current) {
+    items.push(
+      {
+        id: 'home',
+        icon: 'keep',
+        label: t('command.spaceHome'),
+        keys: ['shift', 'cmd', 'H'],
+        separatorBefore: list.length > 0,
+      },
+      { id: 'members', icon: 'people', label: t('spaceMenu.members') },
+    )
+    if (current.myRole === 'owner')
+      items.push({ id: 'edit', icon: 'sliders', label: t('spaceMenu.edit') })
+  }
+  items.push(
+    {
+      id: 'create',
+      icon: 'plus',
+      label: t('spaceMenu.new'),
+      separatorBefore: items.length > 0,
+      testId: 'space-menu-create',
+    },
+    { id: 'join', icon: 'link', label: t('spaceMenu.join'), testId: 'space-menu-join' },
+    {
+      id: 'private-window',
+      icon: 'glasses',
+      label: t('window.newPrivate'),
+      keys: ['shift', 'cmd', 'N'],
+      separatorBefore: true,
+    },
+  )
+  return items
 }
+
+const MENU_CHOICES = ['home', 'members', 'edit', 'create', 'join', 'private-window'] as const
 
 export function parseSpaceMenuChoice(id: string): SpaceMenuChoice | null {
   if (id.startsWith('space:')) return { kind: 'space', spaceId: id.slice('space:'.length) }
-  if (id === 'home' || id === 'create' || id === 'join' || id === 'private-window')
-    return { kind: id }
-  return null
+  return (MENU_CHOICES as readonly string[]).includes(id)
+    ? { kind: id as (typeof MENU_CHOICES)[number] }
+    : null
+}
+
+/** The Space menu's height: 28 for the heading, 44 per Space (scrolling past 7), 32 per action. */
+function spaceMenuHeight(items: readonly MenuItemSpec[]): number {
+  const spaces = items.filter((i) => i.seal).length
+  const actions = items.length - spaces
+  const rules = items.filter((i) => i.separatorBefore).length
+  return 8 + (spaces ? 28 : 0) + Math.min(spaces, 7) * 44 + actions * 32 + rules * 9
 }
 
 /** The Space menu under the Space header's chevron; carries out the choice. */
 export async function presentSpaceMenu(s: AppServices): Promise<SpaceMenuChoice | null> {
-  const id = await presentMenu(s, spaceMenuItems(s, tOf(s)), 'space-menu')
+  const t = tOf(s)
+  const items = spaceMenuItems(s, t)
+  const placement = popoverAt('space-menu-head', 'menu', 'below', 'start', 4)
+  if (placement.mode === 'popover') placement.size = { width: 300, height: spaceMenuHeight(items) }
+  const outcome = await s.overlay.open(
+    'menu',
+    { items, className: 'menu--space', label: t('spaces.title') },
+    placement,
+  ).outcome
+  const id = outcome.status === 'result' ? outcome.value : null
   const choice = id ? parseSpaceMenuChoice(id) : null
   if (!choice) return null
   switch (choice.kind) {
@@ -98,13 +164,19 @@ export async function presentSpaceMenu(s: AppServices): Promise<SpaceMenuChoice 
       await s.client.spaces.select(choice.spaceId)
       break
     case 'home':
-      s.router.go({ name: 'space-home', section: 'overview' })
+      s.router.go({ name: 'space-home', section: 'items' })
+      break
+    case 'members':
+      s.router.go({ name: 'space-home', section: 'members' })
+      break
+    case 'edit':
+      await presentEditSpace(s)
       break
     case 'create':
       await presentCreateSpace(s)
       break
     case 'join':
-      s.router.go({ name: 'settings', section: 'spaces' })
+      await presentJoinInvite(s)
       break
     case 'private-window':
       await s.bridge.invoke('window.create', { private: true }).catch(() => {})
@@ -113,35 +185,98 @@ export async function presentSpaceMenu(s: AppServices): Promise<SpaceMenuChoice 
   return choice
 }
 
-/** The create-Space dialog; resolves with the new Space's id, or null when cancelled. */
+function mutationNotice(s: AppServices): { busy: boolean; error: Notice | null } {
+  const m = s.client.spaces.store.getState().mutation
+  return {
+    busy: m.status === 'loading',
+    error: m.status === 'error' && m.error ? { key: errorKey(m.error) } : null,
+  }
+}
+
+/**
+ * The create-Space dialog (16a2); resolves with the new Space's id, or null when cancelled. On
+ * success the window switches to the new Space.
+ */
 export async function presentCreateSpace(s: AppServices): Promise<string | null> {
   let created: string | null = null
-  const props = () => {
-    const m = s.client.spaces.store.getState().mutation
-    return {
-      busy: m.status === 'loading',
-      error: m.status === 'error' && m.error ? { key: errorKey(m.error) } : null,
-    }
-  }
+  const used = s.client.spaces.store.getState().list.map((x) => x.hue)
+  const base = { mode: 'create' as const, name: '', hue: firstFreeHue(used) }
   const handle = s.overlay.open(
     'create-space',
-    { busy: false, error: null },
-    { mode: 'modal' },
+    { ...base, busy: false, error: null },
+    stageModal(),
     {
       async onEvent(e) {
         if (e.type === 'cancel') return handle.close('closed')
-        handle.update({ ...props(), busy: true })
+        handle.update({ ...base, name: e.name, hue: e.hue, busy: true, error: null })
         const space = await s.client.spaces.create(e.name, e.hue)
         if (space) {
           created = space.id
           await s.client.spaces.select(space.id)
           handle.close('closed')
-        } else handle.update(props())
+        } else handle.update({ ...base, name: e.name, hue: e.hue, ...mutationNotice(s) })
       },
     },
   )
   await handle.outcome
   return created
+}
+
+/** 「名前・印・色を変える…」: the same dialog filled with the current Space (owners only). */
+export async function presentEditSpace(s: AppServices): Promise<boolean> {
+  const space = s.client.spaces.current()
+  if (!space || space.myRole !== 'owner') return false
+  let saved = false
+  const base = { mode: 'edit' as const, name: space.name, hue: space.hue }
+  const handle = s.overlay.open(
+    'create-space',
+    { ...base, busy: false, error: null },
+    stageModal(),
+    {
+      async onEvent(e) {
+        if (e.type === 'cancel') return handle.close('closed')
+        handle.update({ ...base, name: e.name, hue: e.hue, busy: true, error: null })
+        const patch: { name?: string; hue?: SpaceHue } = {}
+        if (e.name !== space.name) patch.name = e.name
+        if (e.hue !== space.hue) patch.hue = e.hue
+        const done = Object.keys(patch).length ? await s.client.spaces.update(space.id, patch) : space
+        if (done) {
+          saved = true
+          handle.close('closed')
+        } else handle.update({ ...base, name: e.name, hue: e.hue, ...mutationNotice(s) })
+      },
+    },
+  )
+  await handle.outcome
+  return saved
+}
+
+/**
+ * 「招待リンクで参加…」: one field. A link the client can read becomes the pending invite, whose
+ * preview opens the accept dialog (15.3 item 18: nothing is joined before the preview is seen).
+ */
+export async function presentJoinInvite(s: AppServices): Promise<boolean> {
+  let taken = false
+  const placement = stageModal()
+  const handle = s.overlay.open(
+    'join-invite',
+    { error: null },
+    placement,
+    {
+      onEvent(e) {
+        if (e.type === 'cancel') return handle.close('closed')
+        if (!parseInviteToken(e.link)) {
+          handle.update({ error: { key: 'invite.unreadable' } })
+          return
+        }
+        taken = true
+        handle.close('closed')
+        void s.client.spaces.previewInvite(e.link)
+      },
+    },
+  )
+  await handle.outcome
+  return taken
 }
 
 // ── The model menu (12) ──────────────────────────────────────────────────────
@@ -164,12 +299,36 @@ export async function presentModelPicker(s: AppServices): Promise<ModelRef | nul
     modelMenuPlacement(m.models),
   ).outcome
   if (outcome.status !== 'result') return null
-  if (outcome.value === 'default') {
-    s.router.go({ name: 'settings', section: 'general' })
+  if (outcome.value === 'default' || outcome.value === 'server') {
+    s.router.go({ name: 'settings', section: 'models' })
     return null
   }
   s.client.models.select(outcome.value)
   return outcome.value
+}
+
+/**
+ * Settings' 既定のモデル (19): the model menu under the picker with one more first row, 「サーバーの
+ * 既定に戻す」. Choosing sets the member's default (null for the server's).
+ */
+export async function presentDefaultModel(s: AppServices, anchor = 'default-model'): Promise<void> {
+  const m = s.client.models.store.getState()
+  const companies = new Set(m.models.map((x) => x.provider)).size
+  const placement = popoverAt(anchor, 'model-picker', 'below', 'start')
+  if (placement.mode === 'popover')
+    placement.size = { width: 360, height: 8 + 36 + companies * 36 + m.models.length * 30 }
+  const outcome = await s.overlay.open(
+    'model-picker',
+    {
+      models: m.models,
+      selected: m.memberDefault ?? m.serverDefault,
+      defaultRef: m.serverDefault,
+      forDefault: true,
+    },
+    placement,
+  ).outcome
+  if (outcome.status !== 'result' || outcome.value === 'default') return
+  await s.client.models.setDefault(outcome.value === 'server' ? null : outcome.value)
 }
 
 // ── Export menu (18a) and the menu behind 「共有中」 ──────────────────────────
@@ -360,54 +519,92 @@ export function reopenPermission(s: AppServices, requestId: string): void {
 }
 
 /**
- * Offer an invite link the member opened (engine `invite.open` → @tiger/client's pending invite)
- * as the accept dialog. Returns the cleanup.
+ * The accept dialog's props from the pending invite (16c): the preview, the account that will join,
+ * and the refusal of the preview or of the accept. Pure over the stores.
+ */
+export function inviteProps(s: AppServices, acceptTried: boolean): InviteSheetProps {
+  const st = s.client.spaces.store.getState()
+  const pending = st.pendingInvite
+  const previewError = pending?.previewLoad.status === 'error' ? pending.previewLoad.error : null
+  const acceptError =
+    acceptTried && st.mutation.status === 'error' ? st.mutation.error : null
+  const err = previewError ?? acceptError
+  return {
+    token: pending?.token ?? '',
+    preview: pending?.preview ?? null,
+    previewLoading: pending?.previewLoad.status === 'loading',
+    email: s.client.session.store.getState().user?.email ?? null,
+    busy: acceptTried && st.mutation.status === 'loading',
+    error: err ? { key: errorKey(err) } : null,
+    canSignOut: err?.code === 'invite_email_mismatch',
+  }
+}
+
+/**
+ * Offer an invite link the member opened (engine `invite.open`, a pasted link) as the accept dialog
+ * with the invite's preview (15.3 item 18). Signed out, the member is taken to sign-in first
+ * (「サインインすると、招待を開きます。」) and the dialog opens once the session exists. Accepting switches
+ * the window to the Space and says so in the notice. Returns the cleanup.
  */
 export function bindInviteOffer(s: AppServices): () => void {
   let open: string | null = null
-  const props = () => {
-    const st = s.client.spaces.store.getState()
-    return {
-      token: st.pendingInvite?.token ?? '',
-      busy: st.mutation.status === 'loading',
-      error:
-        st.mutation.status === 'error' && st.mutation.error
-          ? { key: errorKey(st.mutation.error) }
-          : null,
-    }
-  }
+  let sentToSignIn: string | null = null
   const check = () => {
     const pending = s.client.spaces.store.getState().pendingInvite
     if (!pending || open === pending.token) return
+    const session = s.client.session.store.getState().status
+    if (session !== 'signedIn') {
+      if (session !== 'booting' && sentToSignIn !== pending.token) {
+        sentToSignIn = pending.token
+        s.router.go({ name: 'sign-in' })
+      }
+      return
+    }
+    // Back from sign-in: the preview refused without a session is asked for again.
+    if (sentToSignIn === pending.token && pending.previewLoad.status === 'error') {
+      sentToSignIn = null
+      void s.client.spaces.previewInvite(pending.token)
+      return
+    }
     open = pending.token
-    const handle = s.overlay.open(
-      'invite',
-      props(),
-      { mode: 'modal' },
-      {
-        async onEvent(e) {
-          if (e.type === 'dismiss') {
-            s.client.spaces.dismissPendingInvite()
-            return handle.close('closed')
-          }
-          handle.update({ ...props(), busy: true })
-          const space = await s.client.spaces.acceptPendingInvite()
-          if (space) {
-            handle.close('closed')
-            s.router.go({ name: 'space-home', section: 'overview' })
-          } else handle.update(props())
-        },
+    let acceptTried = false
+    const handle = s.overlay.open('invite', inviteProps(s, false), stageModal(), {
+      async onEvent(e) {
+        if (e.type === 'dismiss') {
+          s.client.spaces.dismissPendingInvite()
+          return handle.close('closed')
+        }
+        if (e.type === 'sign-out') {
+          s.client.spaces.dismissPendingInvite()
+          handle.close('closed')
+          await s.client.session.logout()
+          return
+        }
+        acceptTried = true
+        handle.update({ ...inviteProps(s, true), busy: true })
+        const space = await s.client.spaces.acceptPendingInvite()
+        if (space) {
+          handle.close('closed')
+          s.notices.show({ key: 'invite.joined', vars: { space: space.name } })
+        } else handle.update(inviteProps(s, true))
       },
-    )
+    })
+    const off = s.client.spaces.store.subscribe(() => {
+      if (s.client.spaces.store.getState().pendingInvite?.token === open)
+        handle.update(inviteProps(s, acceptTried))
+    })
     void handle.outcome.then((o) => {
+      off()
       open = null
       // Escape or a click outside: the offer is put aside, not accepted.
       if (o.status === 'dismissed' && o.reason !== 'closed') s.client.spaces.dismissPendingInvite()
     })
   }
-  const off = s.client.spaces.store.subscribe(check)
+  const offs = [s.client.spaces.store.subscribe(check), s.client.session.store.subscribe(check)]
   check()
-  return off
+  return () => {
+    for (const off of offs) off()
+  }
 }
 
 /** Bind the engine-driven prompts for the life of the services. */

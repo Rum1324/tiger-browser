@@ -66,13 +66,17 @@ export async function startRig(): Promise<Rig> {
       if (m.type() === 'error') errors.push(m.text())
     })
     await page.goto(`${url}/rig.html?screen=${encodeURIComponent(screen)}&theme=${theme}`)
-    await page.waitForFunction(
-      () =>
-        document.documentElement.dataset.rigReady === 'true' ||
-        !!document.documentElement.dataset.rigError,
-      undefined,
-      { timeout: 20_000 },
-    )
+    await page
+      .waitForFunction(
+        () =>
+          document.documentElement.dataset.rigReady === 'true' ||
+          !!document.documentElement.dataset.rigError,
+        undefined,
+        { timeout: 20_000 },
+      )
+      .catch((e: Error) => {
+        throw new Error(`rig: ${screen} (${theme}) did not get ready: ${e.message}`)
+      })
     const rigError = await page.evaluate(() => document.documentElement.dataset.rigError ?? null)
     if (rigError) errors.push(`rig: ${rigError}`)
     return { page, errors }

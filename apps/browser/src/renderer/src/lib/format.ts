@@ -87,3 +87,9 @@ export function formatDay(iso: string, now: number, locale: Locale): string {
   const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' })
   return today ? `Today, ${date}` : date
 }
+
+/** A date without the time (`12/9`), for expiries and join dates; the same in both locales. */
+export function formatDate(iso: string): string {
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime()) ? '' : `${d.getMonth() + 1}/${d.getDate()}`
+}

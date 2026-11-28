@@ -81,6 +81,7 @@ export interface MenuItemProps {
   disabled?: boolean
   /** Text for type-ahead, when the label is not plain text. */
   typeahead?: string
+  testId?: string
   onSelect(): void
 }
 
@@ -94,6 +95,7 @@ export function MenuItem({
   leaves,
   disabled,
   typeahead,
+  testId,
   onSelect,
 }: MenuItemProps) {
   const two = detail !== undefined
@@ -106,6 +108,7 @@ export function MenuItem({
       tabIndex={-1}
       disabled={disabled}
       data-typeahead={typeahead}
+      data-testid={testId}
       className={cx('menu-item', two && 'menu-item--2', checked && 'is-on')}
       onClick={onSelect}
     >

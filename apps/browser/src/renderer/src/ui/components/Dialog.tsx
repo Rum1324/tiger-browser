@@ -20,6 +20,7 @@ export interface DialogProps {
   error?: ReactNode
   children?: ReactNode
   role?: 'dialog' | 'alertdialog'
+  testId?: string
 }
 
 /** `.dialog` (DESIGN.md 5.5, 10.6): 560 wide, padding 24 24 20, radius 14. Traps Tab. */
@@ -34,6 +35,7 @@ export function Dialog({
   error,
   children,
   role = 'dialog',
+  testId,
 }: DialogProps) {
   const ref = useRef<HTMLElement>(null)
   const titleId = useId()
@@ -46,6 +48,7 @@ export function Dialog({
       role={role}
       aria-labelledby={titleId}
       data-space={hue}
+      data-testid={testId}
     >
       {lead ? (
         <header className="dialog-id">

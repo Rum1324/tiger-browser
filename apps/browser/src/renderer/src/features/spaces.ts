@@ -56,6 +56,10 @@ export interface MembersView {
   lastInvite: CreatedInvite | null
   isOwner: boolean
   meId: string | null
+  /** What someone who joins could read now: the Space's shared items. */
+  itemCount: number
+  busy: boolean
+  mutationError: Notice | null
   loading: boolean
   error: Notice | null
   createInvite(email?: string): Promise<CreatedInvite | null>
@@ -76,8 +80,12 @@ export function useMembers(): MembersView {
       detail: x.detail,
       detailLoad: x.detailLoad,
       lastInvite: x.lastInvite,
+      mutation: x.mutation,
     }),
     shallow,
+  )
+  const liveItems = useStore(client.items.store, (x) =>
+    x.spaceId === s.currentSpaceId ? x.items.length : null,
   )
   const meId = useStore(client.session.store, (x) => x.user?.id ?? null)
   useEffect(() => {
@@ -98,6 +106,9 @@ export function useMembers(): MembersView {
       lastInvite: s.lastInvite,
       isOwner: current?.myRole === 'owner',
       meId,
+      itemCount: liveItems ?? current?.itemCount ?? 0,
+      busy: s.mutation.status === 'loading',
+      mutationError: noticeOf(s.mutation),
       loading: s.detailLoad.status === 'loading',
       error: noticeOf(s.detailLoad),
       createInvite: (email) => client.spaces.createInvite(email),
@@ -113,7 +124,7 @@ export function useMembers(): MembersView {
       removeMember: (id) => client.spaces.removeMember(id),
       reload: () => client.spaces.loadDetail(),
     }
-  }, [s, meId, client, bridge])
+  }, [s, meId, liveItems, client, bridge])
 }
 
 export interface InviteView {

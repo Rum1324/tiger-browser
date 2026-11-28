@@ -38,7 +38,7 @@ export function modelGroups(
 export function ModelMenu() {
   const t = useOverlayT()
   const api = useOverlaySurface('model-picker')
-  const { models, selected, defaultRef } = api.props
+  const { models, selected, defaultRef, forDefault } = api.props
   const ref = useRef<HTMLDivElement>(null)
   const current = selected ?? defaultRef
   useEffect(() => {
@@ -68,6 +68,20 @@ export function ModelMenu() {
       aria-label={t('models.menuLabel')}
       onKeyDown={onKeyDown}
     >
+      {forDefault ? (
+        <button
+          type="button"
+          className="model-row model-row--server"
+          role="menuitem"
+          tabIndex={-1}
+          onClick={() => api.resolve('server')}
+        >
+          <span className="model-check">
+            <Icon name="retry" size={14} />
+          </span>
+          <span className="model-name">{t('models.serverDefault')}</span>
+        </button>
+      ) : null}
       {modelGroups(models).map((g) => (
         // biome-ignore lint/a11y/useSemanticElements: a group of menu items (ARIA menu pattern), not a form fieldset
         <div role="group" aria-label={g.company ?? t('models.local')} key={g.provider}>
@@ -105,10 +119,12 @@ export function ModelMenu() {
           })}
         </div>
       ))}
-      <footer className="model-foot">
-        <span>{t('models.nextOnly')}</span>
-        <LinkButton onClick={() => api.resolve('default')}>{t('models.changeDefault')}</LinkButton>
-      </footer>
+      {forDefault ? null : (
+        <footer className="model-foot">
+          <span>{t('models.nextOnly')}</span>
+          <LinkButton onClick={() => api.resolve('default')}>{t('models.changeDefault')}</LinkButton>
+        </footer>
+      )}
     </div>
   )
 }

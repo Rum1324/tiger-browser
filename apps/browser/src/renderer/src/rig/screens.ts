@@ -71,6 +71,15 @@ const FUND_NAV: FakeTabSpec[] = BROWSING.map((t) =>
   t.page === 'pitch' ? { page: 'dilution', active: true } : { ...t, active: false },
 )
 
+/** Type into a React-controlled input as a member would (the native setter, then an input event). */
+const typeInto = (selector: string, text: string) => {
+  const el = document.querySelector<HTMLInputElement>(selector)
+  if (!el) throw new Error(`rig: no ${selector}`)
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+  set?.call(el, text)
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
 const waitUntil = async (check: () => boolean, timeoutMs = 3000) => {
   const end = Date.now() + timeoutMs
   while (!check()) {
@@ -795,6 +804,12 @@ export const DESIGN_SCREENS: RigScreen[] = [
       const { presentCreateSpace } = await import('../features/presenters')
       void presentCreateSpace(svc(ctx))
       await overlayShown(ctx, 'create-space')
+      // The shot: 営業 typed, 柿 chosen.
+      await waitUntil(() => !!document.querySelector('[data-testid="create-space-name"]'))
+      typeInto('[data-testid="create-space-name"]', '営業')
+      document.querySelector<HTMLButtonElement>('[data-testid="swatch-coral"]')?.click()
+      document.querySelector<HTMLInputElement>('[data-testid="create-space-name"]')?.focus()
+      await new Promise((r) => setTimeout(r, 30))
     },
   }),
   shot('16b-members-and-invites', {
@@ -808,6 +823,17 @@ export const DESIGN_SCREENS: RigScreen[] = [
   shot('16c-accept-invite', {
     description: 'The accept step after an invite link was opened.',
     tabs: activate('pitch'),
+    edit: (w) => {
+      w.invitePreview = {
+        spaceName: '導入支援',
+        hue: 'teal',
+        memberCount: 3,
+        itemCount: 12,
+        invitedBy: { id: uid(990), name: '柏木 蓮', avatarUrl: null },
+        expiresAt: '2026-12-09T09:00:00.000Z',
+        emailRestricted: false,
+      }
+    },
     setup: async (ctx) => {
       ctx.engine.emit('invite.open', { token: 'invite-token-abcdefghij' })
       await overlayShown(ctx, 'invite')
