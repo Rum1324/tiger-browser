@@ -2,6 +2,7 @@ import type { EngineBridge, Settings } from '@tiger/shared'
 import { useEffect, useMemo, useState } from 'react'
 import { useThemeEffect } from '../app/useTheme'
 import { translator } from '../i18n'
+import { OverlayTextProvider } from '../ui/overlay/text'
 import { createOverlayGuest, type OverlayGuest } from './guest'
 import { OverlayRoot } from './OverlayRoot'
 import { Placeholder } from './placeholders'
@@ -50,9 +51,11 @@ export function OverlayApp({
   const t = useMemo(() => translator(settings?.locale ?? 'ja'), [settings?.locale])
   if (!guest) return null
   return (
-    <OverlayRoot
-      guest={guest}
-      fallback={(name) => <Placeholder name={name} t={t} bridge={bridge} />}
-    />
+    <OverlayTextProvider t={t}>
+      <OverlayRoot
+        guest={guest}
+        fallback={(name) => <Placeholder name={name} t={t} bridge={bridge} />}
+      />
+    </OverlayTextProvider>
   )
 }

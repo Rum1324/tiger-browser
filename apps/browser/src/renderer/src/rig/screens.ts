@@ -44,14 +44,20 @@ export interface RigScreen {
   setup?: (ctx: RigContext) => Promise<void> | void
 }
 
+// The pinned row and the tabs of the design's 資金調達 2027 (prototype screens.js FUND).
+const PINS: FakeTabSpec[] = ['gmail', 'cal', 'slackpin', 'notionpin', 'codepin', 'drive'].map(
+  (page) => ({ page, pinned: true }),
+)
 const BROWSING: FakeTabSpec[] = [
+  ...PINS,
   { page: 'pitch', active: true },
+  { page: 'pdf' },
   { page: 'notion' },
   { page: 'slack' },
   { page: 'news' },
-  { page: 'gmail' },
+  { page: 'mizunara' },
+  { page: 'bank' },
   { page: 'hireplan' },
-  { page: 'bank', pinned: true },
 ]
 
 const activate = (key: string): FakeTabSpec[] =>
@@ -259,11 +265,16 @@ const settleAnswer = (
   )
 }
 
+// Forty tabs (prototype screens.js MANY): the pinned row and 34 tabs, #fundraising active.
 const MANY_TABS: FakeTabSpec[] = [
-  ...BROWSING,
-  ...Array.from({ length: 33 }, (_, i) => ({
-    page: `https://example.com/research/${i + 1}`,
-  })),
+  ...PINS,
+  ...[
+    'pitch', 'pdf', 'notion', 'dilution', 'slack', 'mizunara', 'news', 'jkiss', 'gmail', 'bank',
+    'kpi', 'compete', 'mhlwpdf', 'hireplan', 'investors', 'plan', 'schedule', 'mhlw', 'search1',
+    'demo', 'termsheet', 'https://accounts.google.com/v3/signin/identifier',
+    'https://my.1password.com/vaults/all', 'http://localhost:5173/admin', 'pr', 'spec', 'faq',
+    'interviews', 'https://www.e-tax.nta.go.jp/', 'capnote', 'search2', 'cal12', 'invoice', 'design',
+  ].map((page) => ({ page, active: page === 'slack', pinned: false })),
 ]
 
 const ALL_DOWNLOADS: Download[] = (
@@ -517,10 +528,21 @@ export const DESIGN_SCREENS: RigScreen[] = [
   shot('14-many-tabs', {
     description: 'Forty tabs.',
     tabs: MANY_TABS,
+    setup: async (ctx) => {
+      await svc(ctx).pageShare.checkStale(activeTab(ctx))
+      // The design draws the pocket scrolled by 99 px, its header and pinned row fixed.
+      const list = document.querySelector('.pocket-scroll')
+      if (list) list.scrollTop = 99
+      list?.dispatchEvent(new Event('scroll'))
+    },
   }),
   shot('14b-sidebar-collapsed', {
-    description: 'The sidebar as a rail.',
-    tabs: activate('pitch'),
+    description: 'The sidebar as a rail, the panel open.',
+    tabs: MANY_TABS,
+    panelOpen: true,
+    setup: async (ctx) => {
+      await svc(ctx).pageShare.checkStale(activeTab(ctx))
+    },
     prefs: { sidebarCollapsed: true },
   }),
   shot('15a-permission-prompt', {
@@ -665,19 +687,22 @@ export const DESIGN_SCREENS: RigScreen[] = [
   }),
   shot('20c-page-load-error', {
     description: 'A page that did not load (DNS).',
-    tabs: [
-      ...BROWSING.map((t) => ({ ...t, active: false })),
-      {
-        page: 'https://kaigo-hoshu.example/',
-        active: true,
-        loadError: { code: -105, description: 'ERR_NAME_NOT_RESOLVED' },
-      },
-    ],
+    tabs: BROWSING.map((t) =>
+      t.page === 'mizunara'
+        ? {
+            page: 'dead',
+            active: true,
+            loadError: { code: -105, description: 'ERR_NAME_NOT_RESOLVED' },
+          }
+        : { ...t, active: false },
+    ),
   }),
   shot('20d-tab-crashed', {
-    description: 'The page process ended.',
-    tabs: BROWSING.map((t) =>
-      t.page === 'pitch' ? { ...t, active: true, crashed: true } : { ...t, active: false },
+    description: 'The page process ended (a page only on this Mac).',
+    tabs: BROWSING.flatMap((t) =>
+      t.page === 'notion'
+        ? [{ ...t, active: false }, { page: 'dilution', active: true, crashed: true }]
+        : [{ ...t, active: false }],
     ),
   }),
   itemDetail,

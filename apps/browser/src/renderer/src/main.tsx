@@ -12,6 +12,7 @@ import {
   type HostMessage,
 } from './overlay/protocol'
 import './theme'
+import './ui/overlay/register'
 
 // One bundle, two entry routes: the main UI view and the overlay view (loaded with #overlay).
 const isOverlay = location.hash === '#overlay'

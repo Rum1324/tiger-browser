@@ -1,0 +1,7 @@
+/* The visual rig only: the faces the design shots were rendered with (DESIGN.md 7, "the mock renders
+   Inter with Noto Sans JP"), so a Linux screenshot compares with the shots. Inter is a system font
+   on the rig machine. The product keeps the system stack. */
+@import "@fontsource/noto-sans-jp/400.css";
+@import "@fontsource/noto-sans-jp/600.css";
+@import "@fontsource/geist-mono/400.css";
+@import "@fontsource/geist-mono/600.css";

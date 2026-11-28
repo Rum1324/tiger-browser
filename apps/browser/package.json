@@ -18,9 +18,13 @@
     "rig:shots": "tsx test/rig/shots.mts",
     "rig:compare": "tsx test/rig/compare.mts",
     "test:rig": "vitest run -c vitest.rig.config.ts",
-    "tokens:sync": "node -e \"require('node:fs').copyFileSync('../../design/final/tokens.css','src/renderer/src/theme/tokens.css')\""
+    "tokens:sync": "node -e \"require('node:fs').copyFileSync('../../design/final/tokens.css','src/renderer/src/theme/tokens.css')\" && biome format --write src/renderer/src/theme/tokens.css",
+    "icons:sync": "node src/renderer/scripts/sync-icons.mjs && biome format --write src/renderer/src/ui/icons/icon-data.ts"
   },
   "devDependencies": {
+    "@fontsource/geist-mono": "5.3.0",
+    "@fontsource/noto-sans-jp": "5.3.1",
+    "@fontsource/noto-serif-jp": "5.3.1",
     "@tiger/client": "workspace:*",
     "@tiger/extract": "workspace:*",
     "@tiger/server": "workspace:*",

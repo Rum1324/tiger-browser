@@ -56,6 +56,7 @@ export function Shell() {
   const SidebarContent = regionContent.sidebar
   const ToolbarContent = regionContent.toolbar
   const AskContent = regionContent.askPanel
+  const StageCard = regionContent.stageCard
   const Screen = surface.name === 'page' ? null : surfaceScreens[surface.name]
   return (
     <WindowFrame>
@@ -71,15 +72,17 @@ export function Shell() {
         </Guard>
       </Toolbar>
       <Stage>
-        {Screen ? (
-          <SurfaceRegion>
-            <Guard name={`surface:${surface.name}`}>
-              <Screen />
-            </Guard>
-          </SurfaceRegion>
-        ) : (
-          <PageSlot />
-        )}
+        <StageCard>
+          {Screen ? (
+            <SurfaceRegion>
+              <Guard name={`surface:${surface.name}`}>
+                <Screen />
+              </Guard>
+            </SurfaceRegion>
+          ) : (
+            <PageSlot />
+          )}
+        </StageCard>
       </Stage>
       <AskPanelRegion>
         <Guard name="ask-panel">

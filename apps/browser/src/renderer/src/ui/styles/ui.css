@@ -1,0 +1,281 @@
+/* Tiger — what the product needs beyond the prototype's CSS: real form controls, the page card that
+   hosts the native page view, the notice in the capsule, overlay placement, reduced motion.
+   Same rules as the ported files: tokens only, no colour literals. */
+
+/* ───────────── form controls inherit the type of the component they sit in ───────────── */
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: none; /* the field's own 1.5 px ink line is its focus mark (DESIGN.md 5.2, 10.1) */
+}
+button:disabled {
+  cursor: default;
+}
+a {
+  cursor: pointer;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the address field inside the capsule: a real input in the `.url` slot */
+.where {
+  cursor: text;
+}
+.url-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  font-size: var(--fs-13);
+  color: var(--ink);
+  font-feature-settings: normal;
+}
+.url-input::placeholder {
+  color: var(--space-ink-2);
+}
+.where .url {
+  pointer-events: none;
+}
+.url-tip {
+  position: absolute;
+}
+
+/* ───────────── the page card in the stage ───────────── */
+.card--page {
+  display: flex;
+  min-height: 0;
+}
+.card--page > [data-region="page"],
+.card--page > [data-region="surface"] {
+  position: relative;
+  background: var(--paper);
+}
+.card--page > [data-region="surface"] {
+  overflow: auto;
+}
+/* While the ring or the frame is drawn, the card has no hairline of its own. */
+.card[data-frame="on"] {
+  box-shadow: none;
+}
+.card[data-frame="on"][data-ring=""] {
+  box-shadow: 0 0 0 1px var(--space-line);
+}
+
+/* ───────────── the panel shell ───────────── */
+[data-region="ask-panel"] > .panel {
+  width: 100%;
+}
+
+/* ───────────── the notice, drawn in the capsule (DESIGN.md 15.3 item 13) ─────────────
+   The one transient message: inverse ink, one line, an optional action and a close button. It sits
+   between the URL and the page's state, so the URL gives up width (it fades) and the state stays. */
+.notice--capsule {
+  flex: 0 1 auto;
+  min-width: 120px;
+  max-width: 360px;
+  min-height: 26px;
+  height: 26px;
+  margin: 0 var(--sp-2) 0 0;
+  padding: 0 var(--sp-1) 0 var(--sp-4);
+  border-radius: var(--r-row);
+  animation: fade-in var(--dur-fade) var(--ease-out) both;
+}
+.notice--capsule .notice-text {
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: 0;
+}
+.notice--capsule .notice-text b {
+  flex: none;
+}
+.notice--capsule .notice-detail {
+  margin-top: 0;
+}
+.notice--capsule .notice-act {
+  height: 22px;
+}
+.notice--capsule .notice-x {
+  width: 20px;
+  height: 20px;
+}
+
+/* ───────────── overlay placement ─────────────
+   The overlay view covers the window (15.3 item 14). A sheet or dialog sits on the flat scrim,
+   centred; a popover or menu at its rectangle on a transparent ground. The surface box of a popover
+   is a fixed rectangle, so the drawn surface hugs its content at the top of it. */
+[data-overlay-root][data-mode="modal"] [data-overlay-backdrop] {
+  background: var(--scrim);
+  animation: fade-in var(--dur-fade) var(--ease-out) both;
+}
+[data-overlay-root][data-mode="modal"] [data-overlay-surface] {
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 48px);
+  display: flex;
+}
+[data-overlay-root][data-mode="popover"] [data-overlay-surface] {
+  pointer-events: none;
+}
+[data-overlay-root][data-mode="popover"] [data-overlay-surface] > * {
+  pointer-events: auto;
+  animation: fade-in var(--dur-press) var(--ease-out) both;
+}
+/* a popover is aligned to the right edge of its trigger (DESIGN.md 5.5) */
+[data-overlay-root][data-mode="popover"] [data-overlay-surface] > .pop,
+[data-overlay-root][data-mode="popover"] [data-overlay-surface] > .menu {
+  margin-left: auto;
+}
+.sheet,
+.dialog {
+  animation: fade-in var(--dur-fade) var(--ease-out) both;
+}
+
+/* ───────────── reduced motion: nothing travels; fades stay short ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+  }
+  .notice--capsule,
+  .sheet,
+  .dialog,
+  [data-overlay-backdrop],
+  [data-overlay-surface] > * {
+    animation: fade-in var(--dur-fade) linear both !important;
+  }
+}
+
+/* ───────────── real inputs in the prototype's `.input` box ───────────── */
+.input-box:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.input-el {
+  flex: 1 1 auto;
+  height: 100%;
+  color: var(--ink);
+}
+.input-el.mono {
+  font-size: var(--fs-12);
+}
+.choice-undecided {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+/* the panel body: the thread scrolls, the ledger and composer stay at the bottom */
+.panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+/* the pocket's list scrolls inside itself; its header, pins and 「新しいタブ」 stay (2.4) */
+.pocket-scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.tab-li {
+  position: relative;
+}
+.tab-li .tab-close {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  display: none;
+}
+.tab-li:hover .tab-close,
+.tab-li .tab-close:focus-visible {
+  display: grid;
+}
+.tab-li:hover .tab {
+  padding-right: 30px;
+}
+.tab-close:hover {
+  background: var(--paper-3);
+}
+.tab {
+  text-align: start;
+}
+.item {
+  width: 100%;
+  text-align: start;
+}
+.pin {
+  width: 100%;
+}
+/* the system draws the traffic lights at x 20, y 18 (hiddenInset): keep their place empty */
+.lights-slot {
+  width: 52px;
+  height: 12px;
+}
+.sb-top .lights-slot + .ibtn {
+  margin-left: auto;
+}
+.capsule:focus-within {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.where {
+  position: relative;
+}
+.where .url {
+  position: absolute;
+  left: var(--sp-5);
+  right: var(--sp-5);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.url-input.is-under {
+  color: transparent;
+  caret-color: transparent;
+}
+
+/* the checkbox: a native input drawn as the design's box */
+.check {
+  cursor: pointer;
+}
+.check:has(.check-input:focus-visible) .check-box {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.check.is-disabled {
+  color: var(--ink-off);
+  cursor: default;
+}
+.check.is-disabled .check-box {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  background: var(--paper-2);
+}
+hr.menu-rule {
+  border: 0;
+}
+.nt-row {
+  width: 100%;
+  text-align: start;
+}

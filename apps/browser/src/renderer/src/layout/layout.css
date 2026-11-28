@@ -48,20 +48,26 @@ body,
   display: flex;
   min-width: 0;
   min-height: 0;
-  /* The gutter is chrome-owned space around the page card: the ring is drawn there. */
-  padding: 0 var(--gutter, 8px) var(--gutter, 8px);
+  /* The gutter is chrome-owned space around the page card: the ring is drawn there. 4 px of stage
+     above the card (DESIGN.md 4), 8 px left, right and below. */
+  padding: 4px var(--gutter, 8px) var(--gutter, 8px);
 }
 
 [data-region="ask-panel"] {
   grid-area: panel;
+  display: flex;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  /* The stage's right gutter is the 8 px between card and panel; the panel keeps its own on the right. */
+  padding: 4px var(--gutter, 8px) var(--gutter, 8px) 0;
 }
 
 /* The native page view is placed exactly over this element, with the same corner radius. */
 [data-region="page"] {
   flex: 1;
+  width: 100%;
+  height: 100%;
   min-width: 0;
   min-height: 0;
   border-radius: var(--r-card, 10px);
@@ -69,9 +75,12 @@ body,
 
 [data-region="surface"] {
   flex: 1;
+  width: 100%;
+  height: 100%;
   min-width: 0;
   min-height: 0;
   overflow: auto;
+  border-radius: var(--r-card, 10px);
 }
 
 /* The overlay view: transparent everywhere except the surface. */

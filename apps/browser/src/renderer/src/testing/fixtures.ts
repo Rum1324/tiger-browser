@@ -79,9 +79,11 @@ export interface FixturePage {
   /** The Markdown the engine's capture returns today. */
   markdown: string
   siteName: string | null
+  /** The favicon the engine reports for this page (a data: URL in the rig's design world). */
+  favicon?: string | null
 }
 
-const page = (
+export const page = (
   key: string,
   url: string,
   title: string,
@@ -190,7 +192,7 @@ export interface FixtureItem {
   markdown: string
 }
 
-interface ItemSpec {
+export interface ItemSpec {
   n: number
   space: SpaceKey
   page: PageKey
@@ -274,8 +276,10 @@ const ITEM_SPECS: ItemSpec[] = [
   },
 ]
 
-async function buildItem(spec: ItemSpec): Promise<FixtureItem> {
-  const p = pages[spec.page]
+export async function buildItem(
+  spec: ItemSpec,
+  p: FixturePage = pages[spec.page],
+): Promise<FixtureItem> {
   const markdown = spec.storedMarkdown ?? p.markdown
   const versions: ItemVersionRef[] = []
   for (const [i, v] of spec.versions.entries()) {
@@ -373,7 +377,7 @@ export interface FixtureWorld {
 }
 
 export async function buildWorld(): Promise<FixtureWorld> {
-  const items = await Promise.all(ITEM_SPECS.map(buildItem))
+  const items = await Promise.all(ITEM_SPECS.map((spec) => buildItem(spec)))
   const byPage = (k: PageKey) => items.find((i) => i.item.url === pages[k].url) as FixtureItem
 
   const space = (

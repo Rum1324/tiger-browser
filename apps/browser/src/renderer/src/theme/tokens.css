@@ -5,7 +5,7 @@
 
    1. Static scales: type, spacing, density, layout, radii, motion.
    2. Neutral colour roles, light then dark.
-   3. Space colour roles, computed from four inputs per Space hue.
+   3. Space colour roles, computed from four inputs per Space hue; seals.
    4. The nine Space hues (keys of SpaceHue in packages/shared/src/domain.ts).
    5. The private window.
    6. Mock content: third-party pages, favicons and member photos drawn inside the mock.
@@ -70,7 +70,9 @@
   --w-sidebar: 248px; /* 200 to 320, user-resizable */
   --w-rail: 52px; /* collapsed sidebar */
   --w-panel: 400px; /* 360 to 520, user-resizable */
-  --w-thread: 400px; /* thread column on Space home */
+  --w-thread: 400px; /* thread column on Space home; the side column of its other sections */
+  --w-find: 320px; /* find-in-page field in the toolbar */
+  --w-pop-list: 376px; /* a popover that holds a list (downloads) */
   --gutter: 8px; /* frame between the sidebar, toolbar, page card, panel and window edge */
   --ring: 3px; /* inner lane: the Space's line around a page it holds */
   --ring-gap: 1px; /* between the two lanes */
@@ -246,6 +248,20 @@
   --pocket-line: oklch(1 0 0 / 0.08);
 }
 
+/* Seals. A seal is one Mincho character (Space.seal, chosen at creation) on the Space's solid.
+   Sizes 16 / 20 / 24 / 28 / 40 px with radii --r-key / --r-key / --r-row / --r-control / --r-card
+   and type --fs-11 / 12 / 13 / 15 / 20 at --fw-voice-strong. */
+[data-space],
+:root {
+  --seal-fill: var(--space-solid);
+  --seal-ink: var(--on-space-solid);
+  --seal-hollow-fill: var(--paper); /* the Space holds an older version */
+  --seal-hollow-line: var(--space-accent);
+  --seal-hollow-ink: var(--space-ink);
+  --seal-ai-fill: var(--inverse); /* 虎: the AI is ink, never a hue */
+  --seal-ai-ink: var(--on-inverse);
+}
+
 /* ───────────────────────── 4. The nine Space hues ─────────────────────────
    Keys are SpaceHue; the Japanese name is the label shown in the colour picker. */
 [data-space="amber"] {
@@ -405,7 +421,13 @@
   --mock-navy: oklch(0.3 0.09 262); /* bank */
   --mock-navy-2: oklch(0.38 0.1 262);
   --mock-crimson: oklch(0.52 0.19 22); /* bank accent */
-  --mock-black: oklch(0.2 0 0); /* notes app, code host */
+  --mock-black: oklch(0.2 0 0); /* notes app, code host, meeting page */
+  --mock-black-2: oklch(0.27 0 0); /* tile on a dark page */
+  --mock-on-black-2: oklch(0.76 0 0); /* secondary text on a dark page */
+  --mock-find: oklch(
+    0.9 0.16 98
+  ); /* Chromium's own find-in-page highlight: painted by the engine */
+  --mock-find-active: oklch(0.78 0.17 62); /* the active match */
   --mock-violet: oklch(0.55 0.19 295); /* design tool */
   --mock-orange: oklch(0.7 0.17 55); /* analytics */
 

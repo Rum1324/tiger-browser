@@ -363,11 +363,13 @@ export function pageShareActions(s: AppServices, tabId: () => string | null): Pa
     async showBlockedReason() {
       const t = tab()
       if (!t || t.capture.allowed) return
-      await s.overlay.open(
+      const outcome = await s.overlay.open(
         'blocked-reason',
         { reason: t.capture.reason, rule: t.capture.rule, url: t.url },
         popoverAt('page-state', 'popover'),
       ).outcome
+      if (outcome.status === 'result' && outcome.value === 'show-list')
+        s.router.go({ name: 'settings', section: 'privacy' })
     },
   }
 }

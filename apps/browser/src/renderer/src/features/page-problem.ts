@@ -67,3 +67,32 @@ export function usePageProblem(): PageProblemView & PageProblemActions {
     [tabId, problem, url, canGoBack, bridge],
   )
 }
+
+/** The families of Chromium net errors the page message distinguishes (DESIGN.md 11.15). */
+export type LoadErrorFamily = 'dns' | 'offline' | 'timeout' | 'refused' | 'certificate' | 'other'
+
+export function loadErrorFamily(code: number): LoadErrorFamily {
+  if (code === -105 || code === -137) return 'dns'
+  if (code === -106) return 'offline'
+  if (code === -7 || code === -118) return 'timeout'
+  if (code <= -100 && code >= -102) return 'refused'
+  if (code <= -200 && code >= -218) return 'certificate'
+  return 'other'
+}
+
+/** The two points under a load error, by family: what to check (11.15). */
+export function loadErrorPoints(
+  family: LoadErrorFamily,
+): ('checkAddress' | 'checkNetwork' | 'wait')[] {
+  switch (family) {
+    case 'dns':
+      return ['checkAddress', 'checkNetwork']
+    case 'timeout':
+    case 'refused':
+      return ['checkNetwork', 'wait']
+    case 'certificate':
+      return []
+    default:
+      return ['checkNetwork']
+  }
+}

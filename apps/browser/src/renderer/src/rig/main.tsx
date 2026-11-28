@@ -12,8 +12,12 @@ import { Placeholder } from '../overlay/placeholders'
 import { memoryTransportPair } from '../overlay/protocol'
 import { FakeEngine } from '../testing/fake-engine'
 import { createFixtureServer, type FixtureServer } from '../testing/fixture-server'
-import { buildWorld, type FixtureWorld } from '../testing/fixtures'
+import { designWorld } from '../testing/design-world'
+import type { FixtureWorld } from '../testing/fixtures'
 import '../theme'
+import '../ui/overlay/register'
+import '../ui/styles/rig-fonts.css'
+import { OverlayTextProvider } from '../ui/overlay/text'
 import { RIG_SCREENS_ALL, type RigContext, type RigScreen, rigScreen } from './screens'
 
 /**
@@ -114,6 +118,27 @@ function PageStandIn({ engine, world }: { engine: FakeEngine; world: FixtureWorl
   )
 }
 
+/** The macOS traffic lights the system draws over a hiddenInset window, at x 20, y 18 (DESIGN.md 4). */
+function SystemLights() {
+  const dot = (bg: string, left: number): CSSProperties => ({
+    position: 'fixed',
+    top: 18,
+    left,
+    width: 12,
+    height: 12,
+    borderRadius: 999,
+    background: bg,
+    boxShadow: 'inset 0 0 0 0.5px var(--tl-edge)',
+  })
+  return (
+    <div data-rig-lights="" aria-hidden="true">
+      <i style={dot('var(--tl-close)', 20)} />
+      <i style={dot('var(--tl-min)', 40)} />
+      <i style={dot('var(--tl-zoom)', 60)} />
+    </div>
+  )
+}
+
 function OverlayLayer({
   engine,
   guest,
@@ -140,10 +165,12 @@ function OverlayLayer({
   }
   return (
     <div data-rig-overlay="" style={style}>
-      <OverlayRoot
-        guest={guest}
-        fallback={(name) => <Placeholder name={name} t={t} bridge={engine} />}
-      />
+      <OverlayTextProvider t={t}>
+        <OverlayRoot
+          guest={guest}
+          fallback={(name) => <Placeholder name={name} t={t} bridge={engine} />}
+        />
+      </OverlayTextProvider>
     </div>
   )
 }
@@ -187,6 +214,7 @@ async function mountApp(
     <>
       <App boot={boot} />
       <PageStandIn engine={engine} world={world} />
+      <SystemLights />
       <OverlayLayer engine={engine} guest={guest} locale={engine.settings.locale} />
     </>,
   )
@@ -240,7 +268,7 @@ async function main() {
     return
   }
   document.documentElement.dataset.view = 'main'
-  const world = await buildWorld()
+  const world = await designWorld()
   screen.edit?.(world)
   const theme = screen.theme ?? themeParam
   world.settings.theme = theme

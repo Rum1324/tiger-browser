@@ -8,9 +8,13 @@
  * - layout sizes: --w-sidebar, --w-rail, --w-panel, --h-toolbar, --gutter, --r-card
  *   (layout/layout.css; the page card's radius is read back from the DOM, so it follows --r-card).
  *
+ * The designed components' stylesheet (ui/styles, ported from design/final/prototype) loads right
+ * after the tokens.
+ *
  * Import this module once per entry (main view, overlay view, rig).
  */
 import './tokens.css'
+import '../ui/styles/index.css'
 
 /** Tokens the layout plumbing reads; a test checks tokens.css still defines them. */
 export const LAYOUT_TOKENS = [

@@ -78,7 +78,8 @@ export interface OverlaySurfaceMap {
   /** Why a page can never be shared, with the rule that matched (05). */
   'blocked-reason': {
     props: { reason: CaptureBlockReason | null; rule: string | null; url: string }
-    result: never
+    /** 「保護リストを見る」: open the protected list in Settings. */
+    result: 'show-list'
     event: never
   }
   /** The engine-only surfaces read the engine from the overlay view's own bridge. */

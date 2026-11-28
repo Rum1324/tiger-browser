@@ -49,7 +49,7 @@ export const ja = {
 
   // ── Address field ──
   'address.label': 'アドレスとコマンド',
-  'address.placeholder': '検索またはアドレスを入力',
+  'address.placeholder': '検索、またはアドレスを入力',
   'address.insecure': '保護されていない通信',
   'address.suggestions': '候補',
   'suggestion.url': '移動',
@@ -115,13 +115,13 @@ export const ja = {
   'attach.action': 'このページを添付',
   'attach.title': 'このページを次の質問に添付',
   'attach.note': 'このページの内容は次の質問1回だけに使われ、スペースには共有されません。',
-  'attach.sendsTo': '送信先: {company}',
-  'attach.sendsToLocal': '送信先: テスト用のモデル（外部に送られません）',
+  'attach.sendsTo': '送信先：{company}',
+  'attach.sendsToLocal': '送信先：テスト用のモデル（外部に送られません）',
   'attach.confirm': '添付する',
   'attach.cancel': 'やめる',
   'attach.extracting': 'ページを読み取っています…',
   'attach.remove': '添付を外す',
-  'attach.count': '添付 {count}/{max}',
+  'attach.count': '添付{count}/{max}',
 
   // ── Ask panel and threads ──
   'ask.open': 'スペースに聞く',
@@ -193,17 +193,17 @@ export const ja = {
 
   // ── Export (exits) ──
   'export.title': '書き出す',
-  'export.googleDoc': 'Google ドキュメントに書き出す',
+  'export.googleDoc': 'Googleドキュメントに書き出す',
   'export.saveFile': 'ファイルに保存',
-  'export.copy': 'Markdown をコピー',
+  'export.copy': 'Markdownをコピー',
   'export.copied': 'コピーしました',
   'export.saved': '保存しました',
-  'export.done': 'Google ドキュメントに書き出しました',
+  'export.done': 'Googleドキュメントに書き出しました',
   'export.openDoc': '開く',
   'export.working': '書き出しています…',
-  'export.connectGoogle': 'Google ドライブに接続',
+  'export.connectGoogle': 'Googleドライブに接続',
   'export.disconnectGoogle': '接続を解除',
-  'export.connected': '{email} に接続中',
+  'export.connected': '{email}に接続中',
 
   // ── Spaces, members, invites ──
   'spaces.title': 'スペース',
@@ -251,7 +251,7 @@ export const ja = {
   'home.members': 'メンバー',
   'home.activity': '記録',
   'activity.usage': '今月の利用',
-  'activity.tokens': '{used} / {budget} トークン',
+  'activity.tokens': '{used} / {budget}トークン',
   'activity.unlimited': '上限なし',
 
   // ── Item detail ──
@@ -261,7 +261,7 @@ export const ja = {
   'item.back': '戻る',
 
   // ── Site permissions ──
-  'permission.ask': '{origin} が{permission}の使用を求めています',
+  'permission.ask': '{origin}が{permission}の使用を求めています',
   'permission.allow': '許可',
   'permission.deny': '許可しない',
   'permission.remember': '次回からも同じにする',
@@ -319,22 +319,22 @@ export const ja = {
     'ここに加えたサイトは、組み込みの対象（金融・メール・パスワード管理など）と同じく共有も添付もできなくなります。',
   'settings.blockedHostsAdd': '追加',
   'settings.blockedHostsRemove': '削除',
-  'settings.version': 'バージョン {version}',
+  'settings.version': 'バージョン{version}',
 
   // ── Sign-in and first run ──
   'signIn.title': 'サインイン',
   'signIn.note': 'サインインすると、スペースのメンバーと共有したページをもとに質問できます。',
-  'signIn.google': 'Google でサインイン',
+  'signIn.google': 'Googleでサインイン',
   'signIn.dev': '開発用ログイン',
   'signIn.email': 'メールアドレス',
   'signIn.name': '名前',
   'signIn.working': 'サインインしています…',
   'signIn.signOut': 'サインアウト',
-  'signIn.signedInAs': '{name} でサインイン中',
+  'signIn.signedInAs': '{name}でサインイン中',
   'signIn.offline': 'サーバーに接続できません。オフラインでもブラウザは使えます。',
-  'firstRun.title': 'Tiger へようこそ',
+  'firstRun.title': 'Tigerへようこそ',
   'firstRun.body':
-    'ページは、あなたが共有するまでこのMacから出ません。共有したページだけが、スペースのメンバーと AI に見えます。',
+    'ページは、あなたが共有するまでこのMacから出ません。共有したページだけが、スペースのメンバーとAIに見えます。',
   'firstRun.start': 'はじめる',
   'firstRun.skip': 'サインインせずに使う',
 
@@ -380,8 +380,8 @@ export const ja = {
   'common.more': 'その他',
 
   // ── The notice (15d) ──
-  'notice.downloadDone': '「{name}」のダウンロードが完了しました',
-  'notice.downloadFailed': '「{name}」をダウンロードできませんでした',
+  'notice.downloadDone': 'ダウンロードしました',
+  'notice.downloadFailed': 'ダウンロードできませんでした',
   'notice.open': '開く',
 
   // ── A page that is not there (20c, 20d) ──
@@ -394,6 +394,87 @@ export const ja = {
   'boundary.body': 'ページやタブには影響ありません。もう一度表示するか、再読み込みしてください。',
   'boundary.retry': 'もう一度表示',
   'boundary.reload': 'UIを再読み込み',
+
+  // ── Designed system (builder 1): sidebar, capsule, page messages, new tab ──
+  'capsule.label': 'このページ',
+  'sidebar.openHome': 'スペースホームを開く',
+  'sidebar.account': '{name}：設定とアカウント',
+  'sidebar.signedOut': 'サインインしていません',
+  'sidebar.noSpaces': 'スペースは使えません',
+  'sidebar.tabsLocal': 'タブはこのMacにだけあります',
+  'spaceMenu.new': '新しいスペース…',
+  'private.outside': 'スペースの外',
+  'private.noHistory': '履歴を残しません',
+  'private.foot': '共有も添付もできないウインドウ',
+  'zone.window': 'このウインドウのタブ',
+  'rail.shelf': 'スペースの共有{count}件',
+  'tab.crashedMark': 'このタブのページが止まりました',
+  'tab.markShared': '「{space}」が共有中',
+  'tab.markStale': '「{space}」は古い版を共有中',
+  'permission.waiting': 'サイトが許可を求めています',
+  'blocked.sentence': '{reason}は共有できません。',
+  'blocked.explain':
+    'このページの内容は、スペースへの共有にも、質問への添付にも使えません。画面の上だけでなく、Tigerの本体で止めています。',
+  'blocked.rule': '一致したルール',
+  'settings.builtinLink': '保護リストを見る',
+  'pageState.noPage': 'ページがありません',
+  'pageState.stopped': 'ページが止まっています',
+  'pageState.signInToShare': 'サインインすると共有できます',
+  'pageState.justSharedVersionOutcome': '新しい版として共有しました',
+  'pageState.unchanged': '内容は前回の共有から変わっていません',
+  'ask.shareThreadShort': 'スペースに共有…',
+  'home.ledger': '台帳',
+  'newTab.spaceRecent': '{space}の最近の共有',
+  'newTab.spaceRecentLabel': 'スペースの最近の共有',
+  'newTab.openLedger': '台帳を開く',
+  'newTab.localRecent': 'このMacで最近開いたページ',
+  'newTab.localNote': '履歴はこのMacにだけあります。メンバーには伝わりません。',
+  'newTab.noHistory': 'まだ履歴はありません。',
+  'newTab.keysLabel': 'キーボード',
+  'newTab.key.address': 'アドレスと検索',
+  'newTab.key.share': 'ページを共有',
+  'signIn.skipNote': 'ふつうのブラウザとして使えます。共有と質問は使えません。',
+  'privateTab.lede':
+    'このウインドウを閉じると、ここで開いたページの履歴、Cookie、サイトのデータを消します。',
+  'privateTab.cannot': '共有も添付もできません。',
+  'privateTab.cannot.detail':
+    'このウインドウのページは、スペースにもAIにも送れません。Tigerの本体で止めています。',
+  'privateTab.kept': '残るもの。',
+  'privateTab.kept.detail': 'ダウンロードしたファイルと、追加したブックマークは残ります。',
+  'privateTab.visible': '見えなくなるわけではありません。',
+  'privateTab.visible.detail':
+    '訪問先のサイト、勤務先や学校のネットワーク、回線の事業者には、アクセスが見えることがあります。',
+  'loadError.title': 'このページを開けません',
+  'loadError.dns': '{host}のサーバーが見つかりませんでした。',
+  'loadError.offline': 'このMacはインターネットにつながっていません。',
+  'loadError.timeout': '{host}からの応答に時間がかかりすぎました。',
+  'loadError.refused': '{host}に接続できませんでした。',
+  'loadError.certificate': '{host}との通信を保護できません。証明書に問題があります。',
+  'loadError.other': '{host}を開けませんでした。',
+  'loadError.checkAddress': 'アドレスを確かめる',
+  'loadError.checkAddress.detail': '入力したアドレスに誤りがないか、確かめてください。',
+  'loadError.checkNetwork': 'ネットワークを確かめる',
+  'loadError.checkNetwork.detail':
+    'ほかのページが開けるか、確かめてください。開けない場合は、このMacの接続に原因があります。',
+  'loadError.wait': '少し待つ',
+  'loadError.wait.detail':
+    'サイトの側の問題かもしれません。しばらくしてから、再読み込みしてください。',
+  'loadError.search': '「{host}」を{engine}で検索',
+  'crashed.title': 'このタブのページが止まりました',
+  'crashed.lede':
+    'ページを表示していたプロセスが終了しました。ほかのタブとスペースには影響ありません。',
+  'crashed.reload': '再読み込みで、もう一度開けます',
+  'crashed.reload.detail': 'ページに保存されていない入力は、失われていることがあります。',
+  'crashed.shared': '共有したものは変わりません',
+  'crashed.shared.detail': 'スペースが持っている版は、そのまま読めます。',
+  'source.web': 'Web',
+  'source.google-doc': 'Googleドキュメント',
+  'source.google-sheet': 'Googleスプレッドシート',
+  'source.google-slides': 'Googleスライド',
+  'source.slack': 'Slack',
+  'source.notion': 'Notion',
+  'source.pdf': 'PDF',
+  'source.other': 'その他',
 } as const
 
 export type UiKey = keyof typeof ja

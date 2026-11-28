@@ -1,0 +1,4 @@
+/* The Space's voice (Mincho) is bundled: Noto Serif JP 500 and 700, OFL (DESIGN.md 7). The UI Gothic
+   and mono follow the system stack of tokens.css (SF Pro, Hiragino, SF Mono on macOS). */
+@import "@fontsource/noto-serif-jp/500.css";
+@import "@fontsource/noto-serif-jp/700.css";

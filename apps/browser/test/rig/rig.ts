@@ -19,6 +19,10 @@ export const SHOTS_DIR = join(APP_DIR, 'test-results', 'rig')
 export const VIEWPORT = { width: 1440, height: 900 } as const
 export const DESIGN_SHOTS_DIR = resolve(APP_DIR, '../../design/final/shots')
 export type RigTheme = 'light' | 'dark'
+/** `RIG_SCALE=2` renders screenshots at 2x, like the design shots, for close inspection. */
+export const SCALE = Number(process.env.RIG_SCALE ?? 1) || 1
+/** testing/fixtures.ts NOW: the moment the fixture world is set in. */
+export const FIXTURE_NOW = Date.parse('2026-11-26T03:14:00.000Z')
 
 export interface Rig {
   url: string
@@ -50,9 +54,12 @@ export async function startRig(): Promise<Rig> {
   const open = async (screen: string, theme: RigTheme) => {
     const page = await browser.newPage({
       viewport: VIEWPORT,
-      deviceScaleFactor: 1,
+      deviceScaleFactor: SCALE,
       locale: 'ja-JP',
+      // The fixture world's clock: Thursday 2026-11-26 12:14 in Tokyo (testing/fixtures.ts NOW).
+      timezoneId: 'Asia/Tokyo',
     })
+    await page.clock.setFixedTime(FIXTURE_NOW)
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => {

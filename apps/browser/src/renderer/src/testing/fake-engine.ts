@@ -198,7 +198,7 @@ export class FakeEngine implements EngineBridge {
       id: `tab-${this.nextTab++}`,
       url,
       title: p?.title ?? (url ? url : ''),
-      faviconUrl: null,
+      faviconUrl: p?.favicon ?? null,
       isLoading: spec.isLoading ?? false,
       canGoBack: url !== '',
       canGoForward: false,

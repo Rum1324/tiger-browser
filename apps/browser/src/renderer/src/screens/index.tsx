@@ -1,25 +1,29 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import type { SurfaceName } from '../app/router'
-import {
-  AskPanelPlaceholder,
-  SidebarPlaceholder,
-  SurfacePlaceholder,
-  ToolbarPlaceholder,
-} from './placeholders'
+import { PanelShell } from '../ui/panel/PanelShell'
+import { NewTab } from '../ui/screens/NewTab'
+import { PageMessage } from '../ui/screens/PageMessage'
+import { Sidebar } from '../ui/sidebar/Sidebar'
+import { PageCard } from '../ui/stage/PageCard'
+import { Toolbar } from '../ui/toolbar/Toolbar'
+import { SurfacePlaceholder } from './placeholders'
 
 /**
  * What draws each region and surface of the main view. The designed components replace the
  * placeholders here; the shell (app/Shell.tsx) does not change. Overlay surfaces register in
- * overlay/registry.ts instead.
+ * ui/overlay/register.ts instead.
  */
 export const regionContent: {
   sidebar: ComponentType
   toolbar: ComponentType
   askPanel: ComponentType
+  /** The card in the stage that holds the page slot or a surface, with the ring and frame. */
+  stageCard: ComponentType<{ children: ReactNode }>
 } = {
-  sidebar: SidebarPlaceholder,
-  toolbar: ToolbarPlaceholder,
-  askPanel: AskPanelPlaceholder,
+  sidebar: Sidebar,
+  toolbar: Toolbar,
+  askPanel: PanelShell,
+  stageCard: PageCard,
 }
 
 /** Surfaces that replace the page card. `page` has none: the page view is placed there instead. */
@@ -27,8 +31,8 @@ export const surfaceScreens: Record<Exclude<SurfaceName, 'page'>, ComponentType>
   'space-home': SurfacePlaceholder,
   settings: SurfacePlaceholder,
   item: SurfacePlaceholder,
-  'new-tab': SurfacePlaceholder,
-  'page-problem': SurfacePlaceholder,
+  'new-tab': NewTab,
+  'page-problem': PageMessage,
   'sign-in': SurfacePlaceholder,
   'first-run': SurfacePlaceholder,
 }
