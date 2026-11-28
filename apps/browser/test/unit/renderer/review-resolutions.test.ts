@@ -276,6 +276,33 @@ describe('focus-next-region: sidebar, toolbar, page, ask panel', () => {
     regions.dispose()
   })
 
+  it('a surface of Tiger’s own (Space home, settings) is the third stop instead of the page', async () => {
+    w = await makeWorld({ tabs: [{ page: 'news', active: true }] })
+    const world = w
+    frame(false)
+    document
+      .querySelector('[data-region="page"]')
+      ?.replaceWith(
+        Object.assign(document.createElement('section'), {
+          innerHTML: '<button id="in-surface">設定</button>',
+        }),
+      )
+    document.querySelector('main section')?.setAttribute('data-region', 'surface')
+    const regions = createFocusRegions({
+      doc: document,
+      bridge: world.engine,
+      engine: world.services.engine,
+      overlayOpen: () => false,
+    })
+    expect(regions.next()).toBe('sidebar')
+    expect(regions.next()).toBe('toolbar')
+    expect(regions.next()).toBe('page')
+    expect(document.activeElement?.id).toBe('in-surface')
+    expect(world.engine.callsOf('tabs.activate')).toEqual([])
+    expect(regions.next()).toBe('sidebar')
+    regions.dispose()
+  })
+
   it('the shortcut is bound to the cycle', async () => {
     w = await makeWorld({ tabs: [{ page: 'news', active: true }] })
     const world = w

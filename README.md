@@ -8,19 +8,19 @@ Labels used below: **verified** = run in the Linux build container, with the com
 
 ## 1. Status of the MVP features (HANDOFF section 6)
 
-The browser's UI is a developer harness (section 11). "Works" means the behaviour is tested through the real server and the real Electron app, not that a designed screen exists.
+The browser's UI is the designed product UI (`apps/browser/src/renderer/src/ui`, built from `design/final`); the old developer harness is still reachable in an unpackaged run with `TIGER_UI=harness` (section 3). "Works" means the behaviour is tested through the real server and the real Electron app.
 
 | # | Feature | Status | Evidence and gaps |
 |---|---|---|---|
-| 1 | Sign in, create a Space, invite members | Working and tested, except Google sign-in | Dev login, Space creation, invite tokens (hashed, 14 days, revocable, email-bound) and non-member isolation (404 on all 20 scoped routes) pass server tests. The in-app flow passes `mvp.e2e.ts`. Google sign-in passes only against a fake Google. The harness has no button to create an invite; use the `curl` in section 4. It can accept one. |
+| 1 | Sign in, create a Space, invite members | Working and tested, except Google sign-in | Dev login, Space creation, invite tokens (hashed, 14 days, revocable, email-bound) and non-member isolation (404 on all 20 scoped routes) pass server tests. The in-app flow passes `mvp.e2e.ts` through the designed UI: Google sign-in (against a strict fake Google), the first Space, the accept dialog with the invite preview. Owners create and revoke invite links in Space home › メンバー. Real Google sign-in: not run. |
 | 2 | Share this tab to a Space | Working and tested | Capture, preview, confirm, store, index (real e5 embeddings in server tests), unshare. Blocklist and private windows enforced in the main process (E2E). Slack and Notion extraction handlers are written against fixture DOMs only; not checked on live pages. Google Docs/Sheets/Slides export fetch is tested with fakes, not with real cookies. |
-| 3 | Space chat with a model picker | Claude: working, tested live. OpenAI, Gemini: built, unverified | Anthropic streamed live over the WebSocket with claude-haiku-5-5 (cache write then read confirmed); Sonnet 5.5, Opus 5.5 and Fable 5.2 each returned text through the router once. OpenAI and Gemini adapters were never called with a key. It is a harness panel, not a side panel. |
+| 3 | Space chat with a model picker | Claude: working, tested live. OpenAI, Gemini: built, unverified | Anthropic streamed live over the WebSocket with claude-haiku-5-5 (cache write then read confirmed); Sonnet 5.5, Opus 5.5 and Fable 5.2 each returned text through the router once. OpenAI and Gemini adapters were never called with a key. The designed ask panel and the Space thread (`@Tiger`) drive it. |
 | 4 | Thread visible to all members, answers cite shared items | Working and tested | Two members over real WebSockets in server and client tests; citations validated against the source list, bad markers stripped, quote kept per citation. The E2E suite uses one member. Not tested: a Space above 40k tokens in chat (retrieval mode is tested separately). |
-| 5 | Export an AI answer to a Google Doc | Built, unverified against Google | Full flow (PKCE, loopback, `drive.file`, multipart upload, HTML fallback) passes against a strict fake Google. The harness button exports the current page's Markdown or a sample, not an answer; the answer export exists only in `packages/client` (`export.ts`). Not run: real consent screen, real upload, whether Markdown import keeps tables and Japanese. |
-| 6 | Per-item unshare and an audit list | Unshare: working and tested. Audit list: server only | Unshare deletes content, versions, chunks and empties stored quotes; an audit tombstone remains (server and E2E tests). `GET /v1/spaces/:id/audit` is tested; the harness has no audit view. |
+| 5 | Export an AI answer to a Google Doc | Built, unverified against Google | Full flow (PKCE, loopback, `drive.file`, multipart upload, HTML fallback) passes against a strict fake Google. The designed answer actions export an answer (「書き出す」: Google Docs, Markdown, file). Not run: real consent screen, real upload, whether Markdown import keeps tables and Japanese. |
+| 6 | Per-item unshare and an audit list | Unshare: working and tested. Audit list: server only | Unshare deletes content, versions, chunks and empties stored quotes; an audit tombstone remains (server and E2E tests). `GET /v1/spaces/:id/audit` is tested and drawn in Space home › 記録. |
 | 7 | A working browser | Engine working on Linux, nothing on Mac | Tabs, back/forward, find, zoom, popups with `window.opener`, history, bookmarks store, downloads, permission prompts, session restore, cookie persistence across restart: E2E on Linux/Xvfb. Whether Google Docs, Slack, Notion and Microsoft 365 are usable for real work is not known (section 9). |
 
-Not built: auto-capture rules, Slack read connector, Chromium fork, extensions, admin console, billing, mobile, the designed UI.
+Not built: auto-capture rules, Slack read connector, Chromium fork, extensions, admin console, billing, mobile.
 
 ## 2. Prerequisites
 
@@ -71,9 +71,11 @@ ANTHROPIC_API_KEY=sk-ant-... pnpm start   # or put the key in apps/server/.env; 
 pnpm dev:browser                      # electron-vite dev; the UI loads from the Vite dev server
 ```
 
-The harness shows a dev sign-in form (any email, no password; it works only while the server has `AUTH_DEV_LOGIN=1`), then: create or pick a Space, open a page in a tab, "share this tab" (a preview of exactly what will be stored, then confirm), ask in a thread, attach the current page to a private-thread message, unshare an item. The browser talks to `http://localhost:8787` unless `TIGER_SERVER_URL` is set.
+The window opens on the designed UI: sign in with Google (needs `TIGER_GOOGLE_CLIENT_ID`, section 7), create the first Space, then share a page through the preview sheet, ask in the ask panel or `@Tiger` in Space home, attach the current page to one question, unshare from the item page. 「サインインせずに使う」 leaves a plain browser. The browser talks to `http://localhost:8787` unless `TIGER_SERVER_URL` is set.
 
-The harness cannot be pointed at a second server instance or restarted into another user without clearing its profile; to simulate a second founder use a second profile: `TIGER_USER_DATA_DIR=/tmp/tiger-b pnpm dev:browser` (the variable is verified by the E2E suite; two simultaneous dev instances were not tried).
+Without a Google client, use the developer harness, which has a dev sign-in form (any email, no password; it works only while the server has `AUTH_DEV_LOGIN=1`): `TIGER_UI=harness pnpm dev:browser`. The harness is for development only: a packaged app always loads the product UI (`src/main/env.ts`).
+
+The app cannot be pointed at a second server instance or restarted into another user without clearing its profile; to simulate a second founder use a second profile: `TIGER_USER_DATA_DIR=/tmp/tiger-b pnpm dev:browser` (the variable is verified by the E2E suite; two simultaneous dev instances were not tried).
 
 ## 4. Inviting another founder (REST, verified with curl)
 
@@ -159,7 +161,7 @@ Nothing here has run against real Google. From the google-account builder's step
 4. Audience, Test users: add each founder's Google account (up to 100). In Testing mode, grants expire after 7 days (documented, not verified), after which export reports not-connected and the member connects again.
 5. Clients, Create client: type "Desktop app", name "Tiger desktop". Copy the client id and secret. Desktop clients accept `http://127.0.0.1` on any port, so no redirect URI is registered (documented, unverified).
 6. Start the browser with `TIGER_GOOGLE_CLIENT_ID` and `TIGER_GOOGLE_CLIENT_SECRET` in the environment, and the server with `GOOGLE_OAUTH_CLIENT_ID` set to the same client id (the server verifies ID tokens against it).
-7. First live check in the harness: sign in with Google (a token length is shown), Connect (your email appears), Export a captured page, open the returned Doc and check tables and Japanese, then Disconnect and confirm Tiger is gone from https://myaccount.google.com/permissions.
+7. First live check: sign in with Google on the sign-in card, ask a question, then 「書き出す」 › Google ドキュメント under the answer (the connect step names what Tiger may do with Drive), open the returned Doc and check tables and Japanese, then Settings › Google ドライブ › 接続を解除 and confirm Tiger is gone from https://myaccount.google.com/permissions. (The developer harness, `TIGER_UI=harness`, still has its Google panel.)
 
 If Drive refuses the Markdown upload (HTTP 400, 415 or 422, inferred) the app retries once as HTML converted locally. Refresh tokens are stored with Electron `safeStorage`; on Linux without a keyring this falls back to a weak backend (inferred). On a Mac it uses the Keychain (not run).
 
@@ -200,7 +202,7 @@ What is known without a human: an automated smoke run in the container (`npm run
 ## 10. Repository layout
 
 ```
-apps/browser    Electron app: src/main (tabs = WebContentsView, sessions, IPC, Google), src/preload, src/renderer (React harness)
+apps/browser    Electron app: src/main (tabs = WebContentsView, sessions, IPC, Google), src/preload, src/renderer (React: the designed UI in src/ui, the developer harness in src/dev)
 apps/server     Fastify REST + WebSocket, Postgres (pgvector), src/retrieval, src/chat, migrations/
 packages/shared zod schemas and types: domain, REST contract, IPC contract, blocklist, URL classification
 packages/client Typed REST and realtime client plus stores used by the UI (no Electron or React import in the core)
@@ -215,7 +217,7 @@ Hard rule: no Electron import outside `apps/browser/src/main` and `apps/browser/
 
 ## 11. Known limits that affect daily use
 
-- **The designed UI is not built.** The renderer is a plain developer harness: dev sign-in form, Space picker, share preview, thread panel, one Google panel. No side panel, no bookmarks bar UI, no audit view, no member list, no invite creation, no export of an answer to Google Docs. The logic below it is tested; the pixels are not designed.
+- **The designed UI is built and compared against `design/final/shots` in the rig (`pnpm --filter @tiger/browser rig:compare`), on Linux only.** It has no bookmarks bar, no drag-resizable sidebar or panel, and no English rendering reviewed by a designer. Narrow windows follow DESIGN.md 15.3 item 15 (rail and a 360 px panel under 1100 px); those layouts were not compared with a shot.
 - **No password autofill or password manager, no passkeys.** Electron has neither; passkeys also need `app.configureWebAuthn` and a signed app (documented in the spike research). Founders will type passwords.
 - **No Chrome extensions** (1Password, ad blockers, Grammarly). Only a Chromium fork gives that.
 - **No Widevine DRM** in stock Electron (inferred; not tested): Netflix-class video will not play.
@@ -225,5 +227,5 @@ Hard rule: no Electron import outside `apps/browser/src/main` and `apps/browser/
 - **Mock answers and the hash embedder are for development.** Real retrieval quality was measured on a 40-item synthetic corpus only; the hybrid keyword leg did not beat vector-only there.
 - **Server is single-instance.** Rate limits and the realtime hub live in process. The token budget check is not atomic. There is no Space delete route, no email sending (invites are links), and a session that expires while a WebSocket is open keeps receiving until reconnect.
 - **The browser sends the URLs of open tabs to the server** for "already shared" lookups, never page content, and never for private windows or blocklisted pages. Whether that is acceptable under "default private" is an open product decision.
-- **Stopping an answer** uses `POST /v1/messages/:id/abort` (server test `abort.test.ts`); the harness stop button is not covered by a test I ran.
+- **Stopping an answer** uses `POST /v1/messages/:id/abort` (server test `abort.test.ts`); the designed 「止める」 button is not covered by an end-to-end test.
 - **Everything native to macOS is unrun**: menus, Touch ID, Keychain-backed `safeStorage`, notarization, Dock behaviour, IME input in Japanese inside real pages (the spike checklist covers IME and should be filled in).

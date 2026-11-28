@@ -217,8 +217,15 @@ describe('MVP flow in the real app, through the designed UI', () => {
   let overlay: Page
 
   it('signs in with Google and creates the first Space (20a, 06)', async () => {
+    // The primary market's language, whatever the test machine's locale is.
+    await t.invoke('settings.update', { locale: 'ja' })
     // First run, signed out: the sign-in card with its one button.
     await t.ui.locator(sel('surface-sign-in')).waitFor({ timeout: 20_000 })
+    await waitFor(
+      async () => (await t.ui.textContent(sel('surface-sign-in')))?.includes('Tigerにサインイン'),
+      10_000,
+      'Japanese sign-in card',
+    )
     await t.ui.click(sel('sign-in-google'))
     // Signed in, no Space yet: create the first one.
     await t.ui.locator(sel('surface-first-run')).waitFor({ timeout: 20_000 })
@@ -234,8 +241,8 @@ describe('MVP flow in the real app, through the designed UI', () => {
     const spaces = await api<{ id: string; name: string; hue: string }[]>('/v1/spaces')
     expect(spaces.map((x) => [x.name, x.hue])).toEqual([['新製品リサーチ', 'teal']])
     spaceId = spaces[0]?.id ?? ''
-    const me = await api<{ email: string; name: string }>('/v1/me')
-    expect(me).toMatchObject({ email: HANAKO, name: '花子' })
+    const me = await api<{ user: { email: string; name: string } }>('/v1/me')
+    expect(me.user).toMatchObject({ email: HANAKO, name: '花子' })
     expect(await t.ui.getAttribute('[data-region="window"]', 'data-space')).toBe('teal')
     overlay = await overlayPage()
   })
@@ -386,8 +393,10 @@ describe('MVP flow in the real app, through the designed UI', () => {
     expect(await texts()).toEqual(privateBefore)
 
     // The new Space thread holds only the plain exchange, without the memo question or any page.
-    const threads = await api<{ id: string; kind: string }[]>(`/v1/spaces/${spaceId}/threads`)
-    const copies = threads.filter((x) => x.kind === 'space')
+    const threads = await api<{ id: string; visibility: string }[]>(
+      `/v1/spaces/${spaceId}/threads`,
+    )
+    const copies = threads.filter((x) => x.visibility === 'space')
     const copied = (
       await Promise.all(
         copies.map((c) =>
@@ -422,11 +431,11 @@ describe('MVP flow in the real app, through the designed UI', () => {
     await t.ui.click(sel('space-header'))
     await t.ui.locator(sel('surface-space-home')).waitFor()
     // The thread with the cited answer (the first Space thread) is the one Space home opens or lists.
-    const threads = await api<{ id: string; kind: string; createdAt: string }[]>(
+    const threads = await api<{ id: string; visibility: string; createdAt: string }[]>(
       `/v1/spaces/${spaceId}/threads`,
     )
     const asked = threads
-      .filter((x) => x.kind === 'space')
+      .filter((x) => x.visibility === 'space')
       .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))[0]
     const cite = `${sel('citation')}[data-item-id="${itemId}"]`
     if (!(await t.ui.locator(cite).count()) && asked) {

@@ -41,8 +41,11 @@ export function createFocusRegions(deps: {
     const s = deps.engine.tabs.getState().value
     return s?.tabs.find((t) => t.id === s.activeTabId) ?? null
   }
+  // A surface of Tiger's own (Space home, settings, an item, sign-in) stands where the page is: the
+  // third stop of the cycle focuses inside it.
+  const surfaceEl = () => doc.querySelector<HTMLElement>('[data-region="surface"]')
   const available = (r: FocusRegion) => {
-    if (r === 'page') return !!regionEl('page') && !!activeTab()?.url
+    if (r === 'page') return !!surfaceEl() || (!!regionEl('page') && !!activeTab()?.url)
     return !!regionEl(r)
   }
 
@@ -51,10 +54,23 @@ export function createFocusRegions(deps: {
     const el = doc.activeElement
     if (!el || el === doc.body) return null
     const region = el.closest('[data-region]')?.getAttribute('data-region')
+    if (region === 'surface') return 'page'
     return FOCUS_ORDER.includes(region as FocusRegion) ? (region as FocusRegion) : null
   }
 
   const focusIn = (r: FocusRegion) => {
+    const surface = r === 'page' ? surfaceEl() : null
+    if (surface) {
+      pageFocused = false
+      const target =
+        surface.querySelector<HTMLElement>('[data-region-focus]') ??
+        surface.querySelector<HTMLElement>(FOCUSABLE) ??
+        surface
+      if (target === surface && !surface.hasAttribute('tabindex'))
+        surface.setAttribute('tabindex', '-1')
+      target.focus({ preventScroll: true })
+      return
+    }
     if (r === 'page') {
       const tab = activeTab()
       if (!tab) return
