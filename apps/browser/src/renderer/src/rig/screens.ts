@@ -329,7 +329,7 @@ const spaceHome = shot('04-space-home', {
 })
 const privateWindow = shot('05b-private-window', {
   description: 'A private window: no Space, no hue, no shelf, no ask button.',
-  tabs: [{ page: '', active: true }],
+  tabs: [{ page: '', active: true }, { page: 'loanSearch' }, { page: 'sumai' }],
   privateWindow: true,
 })
 const shareThread = shot('17-share-thread-confirm', {

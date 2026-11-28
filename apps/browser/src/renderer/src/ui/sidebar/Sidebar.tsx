@@ -258,7 +258,13 @@ function PocketTab({ row }: { row: SidebarTab }) {
   const tabs = useTabs()
   const tab = row.tab
   const title = tabTitle(tab, t)
-  const glyph = tab.loadError ? 'warn' : tab.url === '' ? 'page' : 'globe'
+  const glyph = tab.loadError
+    ? 'warn'
+    : tab.url === ''
+      ? 'page'
+      : /\/search\?/.test(tab.url)
+        ? 'search'
+        : 'globe'
   return (
     <li className="tab-li" data-testid="tab-row" data-tab-id={tab.id}>
       <button

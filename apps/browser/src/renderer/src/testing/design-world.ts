@@ -103,6 +103,8 @@ const EXTRA_PAGES: FixturePage[] = [
   web('mhlw', 'https://www.mhlw.go.jp/topics/kaigo/osirase/jigyo', '介護保険事業状況報告｜厚生労働省'),
   web('search1', 'https://www.google.com/search?q=%E8%A8%AA%E5%95%8F%E4%BB%8B%E8%AD%B7', '訪問介護 記録 時間 調査 — 検索'),
   web('search2', 'https://www.google.com/search?q=%E6%96%B0%E6%A0%AA', '新株予約権 税制適格 要件 — 検索'),
+  web('loanSearch', 'https://www.google.com/search?q=%E4%BD%8F%E5%AE%85%E3%83%AD%E3%83%BC%E3%83%B3', '住宅ローン 借り換え 比較 — 検索'),
+  web('sumai', 'https://sumai-soudan.example/karikae', '借り換えシミュレーション｜すまい相談室'),
 ]
 
 /** Minutes before NOW (2026-11-26 12:14 JST) of the times the design's bylines print. */
