@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 import { useOverlaySurface } from '../../overlay/OverlayRoot'
-import { Menu, MenuItem, MenuRule } from '../components/Menu'
+import { Menu, MenuFoot, MenuItem, MenuRule } from '../components/Menu'
 import type { IconName } from '../icons/Icon'
 import { useOverlayT } from './text'
 
@@ -24,10 +24,12 @@ export function MenuSurface() {
             detail={it.detail}
             checked={it.checked}
             disabled={it.disabled}
+            leaves={it.leaves}
             onSelect={() => api.resolve(it.id)}
           />
         </Fragment>
       ))}
+      {api.props.foot ? <MenuFoot>{api.props.foot}</MenuFoot> : null}
     </Menu>
   )
 }

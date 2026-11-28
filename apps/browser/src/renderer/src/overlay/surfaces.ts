@@ -31,6 +31,8 @@ export interface MenuItemSpec {
   separatorBefore?: boolean
   /** The glyph in the item's 28 px column (an IconName). */
   icon?: string
+  /** The item leaves Tiger (another company, the system browser): a trailing glyph. */
+  leaves?: boolean
 }
 
 export interface ConfirmProps {
@@ -48,6 +50,12 @@ export interface InviteSheetProps {
   error: Notice | null
 }
 
+export interface GoogleConnectProps {
+  phase: 'ask' | 'waiting'
+  /** The last attempt's failure (google.flow.*), shown above the buttons. */
+  error: Notice | null
+}
+
 export interface ModelPickerProps {
   models: ModelInfo[]
   selected: ModelRef | null
@@ -57,7 +65,7 @@ export interface ModelPickerProps {
 export interface OverlaySurfaceMap {
   palette: { props: PaletteProps; result: PaletteChoice; event: never }
   menu: {
-    props: { items: MenuItemSpec[]; className?: string; label?: string }
+    props: { items: MenuItemSpec[]; className?: string; label?: string; foot?: string }
     result: string
     event: never
   }
@@ -70,7 +78,7 @@ export interface OverlaySurfaceMap {
     result: { allow: boolean; remember: boolean }
     event: never
   }
-  'model-picker': { props: ModelPickerProps; result: ModelRef; event: never }
+  'model-picker': { props: ModelPickerProps; result: ModelRef | 'default'; event: never }
   invite: {
     props: InviteSheetProps
     result: never
@@ -91,6 +99,15 @@ export interface OverlaySurfaceMap {
   }
   /** Unshare an item (11): what disappears, what remains; stays open while the request runs. */
   unshare: { props: UnshareProps; result: never; event: UnshareEvent }
+  /**
+   * Connect Google Drive before an export (18b): what Tiger can and cannot do, then waiting for the
+   * system browser. Stays open while the consent runs; the host closes it on success.
+   */
+  'google-connect': {
+    props: GoogleConnectProps
+    result: never
+    event: { type: 'connect' } | { type: 'stop' } | { type: 'cancel' }
+  }
   /** The engine-only surfaces read the engine from the overlay view's own bridge. */
   downloads: { props: Record<string, never>; result: never; event: never }
   find: { props: { tabId: string }; result: never; event: never }
@@ -110,6 +127,7 @@ export const OVERLAY_SURFACES: readonly OverlaySurfaceName[] = [
   'share-thread',
   'permission',
   'model-picker',
+  'google-connect',
   'invite',
   'create-space',
   'blocked-reason',

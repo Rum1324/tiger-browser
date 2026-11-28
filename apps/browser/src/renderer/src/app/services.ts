@@ -1,6 +1,7 @@
 import type { TigerClient } from '@tiger/client'
 import type { EngineBridge } from '@tiger/shared'
 import type { EngineState } from '../engine/engine-state'
+import { type AskUiModel, createAskUi } from '../features/ask-ui'
 import { type ComposerSeedModel, createComposerSeed } from '../features/composer-seed'
 import { createFindModel, type FindModel } from '../features/find'
 import { createFocusRegions, type FocusRegions } from '../features/focus-regions'
@@ -39,6 +40,8 @@ export interface AppServices {
   notices: NoticeModel
   /** Text for the ask panel's composer (the palette's 「スペースに聞く」). */
   composerSeed: ComposerSeedModel
+  /** The ask panel's UI-only state: the ledger fold, the last export's outcome. */
+  askUi: AskUiModel
   /** `focus-next-region` across sidebar, toolbar, page and ask panel (null without a document). */
   focusRegions: FocusRegions | null
   dispose(): void
@@ -121,6 +124,7 @@ export function createAppServices(o: ServicesOptions): AppServices {
     pageShare,
     notices,
     composerSeed: createComposerSeed(),
+    askUi: createAskUi(),
     focusRegions,
     dispose() {
       for (const off of offs) off()

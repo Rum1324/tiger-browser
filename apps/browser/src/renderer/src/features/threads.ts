@@ -1,9 +1,10 @@
 import { aiFailureKey, errorKey, type Load, MAX_ATTACHMENTS, type ViewMessage } from '@tiger/client'
-import type { Citation, Thread } from '@tiger/shared'
+import type { Citation, ExtractedPage, Thread } from '@tiger/shared'
 import { useEffect, useMemo } from 'react'
 import { useServices } from '../app/context'
 import type { Notice } from '../i18n'
 import { shallow, useStore } from '../lib/store'
+import { pendingConsent } from './attach'
 
 /** A message as the UI draws it: the client's view plus what the chrome needs to decide. */
 export interface MessageView extends ViewMessage {
@@ -93,28 +94,54 @@ export interface AskPanelView extends ThreadView {
   sharedCount: number
   attachmentCount: number
   maxAttachments: number
+  /** Pages attached to the next question, in order. */
+  drafts: ExtractedPage[]
+  /**
+   * Attached pages confirmed for another company than the one that would answer now (DESIGN.md
+   * 15.1 item 2). While any is listed nothing can be sent.
+   */
+  unconfirmed: ExtractedPage[]
   toggle(): void
   setOpen(open: boolean): void
   /** Ask the Space privately (creates the side-panel thread on first use). */
   ask(text: string): Promise<boolean>
+  /** Take a page out of the next question. */
+  removeDraft(index: number): void
+  /** A new private thread for the next question; possible when nothing streams or waits. */
+  canStartNew: boolean
+  startNew(): void
 }
+
+const NO_PAGES: ExtractedPage[] = []
 
 /** The right-hand ask panel: the member's private thread in the current Space. */
 export function useAskPanel(): AskPanelView {
   const { client, layout } = useServices()
   const open = useStore(layout.store, (s) => s.panelOpen)
   const privateThreadId = useStore(client.threads.store, (s) => s.privateThreadId)
-  const attachmentCount = useStore(client.threads.store, (s) =>
-    s.privateThreadId ? (s.drafts[s.privateThreadId]?.length ?? 0) : 0,
+  const drafts = useStore(client.threads.store, (s) =>
+    s.privateThreadId ? (s.drafts[s.privateThreadId] ?? NO_PAGES) : NO_PAGES,
   )
+  const consent = useStore(client.threads.store, (s) =>
+    s.privateThreadId ? s.draftConsent[s.privateThreadId] : undefined,
+  )
+  const provider = useStore(client.models.store, (s) => s.selected?.provider ?? null)
+  const attachmentCount = drafts.length
   const sharedCount = useStore(client.items.store, (s) => s.items.length)
   const view = useThreadView(open ? privateThreadId : null)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: consent and provider decide `unconfirmed`
+  const unconfirmed = useMemo(
+    () => (privateThreadId ? pendingConsent(client, privateThreadId) : NO_PAGES),
+    [client, privateThreadId, drafts, consent, provider],
+  )
   return useMemo(
     () => ({
       ...view,
       open,
       sharedCount,
       attachmentCount,
+      drafts,
+      unconfirmed,
       maxAttachments: MAX_ATTACHMENTS,
       toggle: () => layout.togglePanel(),
       setOpen: (o) => layout.setPanelOpen(o),
@@ -124,8 +151,18 @@ export function useAskPanel(): AskPanelView {
         if (!layout.store.getState().panelOpen) layout.setPanelOpen(true)
         return (await client.threads.askPrivate(content, { askAi: true })) !== null
       },
+      removeDraft(index) {
+        if (privateThreadId) client.threads.removeAttachment(privateThreadId, index)
+      },
+      canStartNew: !view.streaming && drafts.length === 0 && view.messages.length > 0,
+      startNew() {
+        // The next question creates a new private thread (ensurePrivateThread); the old one stays
+        // in the thread list as it is.
+        if (view.streaming || drafts.length) return
+        client.threads.store.setState({ privateThreadId: null })
+      },
     }),
-    [view, open, sharedCount, attachmentCount, client, layout],
+    [view, open, sharedCount, attachmentCount, drafts, unconfirmed, privateThreadId, client, layout],
   )
 }
 

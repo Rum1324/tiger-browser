@@ -3,7 +3,9 @@ import { AttachSheet } from './AttachSheet'
 import { BlockedReasonPopover } from './BlockedReason'
 import { ConfirmDialog } from './ConfirmDialog'
 import { DownloadsPopover } from './DownloadsPopover'
+import { GoogleConnectPopover } from './GoogleConnect'
 import { MenuSurface } from './MenuSurface'
+import { ModelMenu } from './ModelMenu'
 import { Palette } from './Palette'
 import { PermissionPopover } from './PermissionPopover'
 import { ShareSheet } from './ShareSheet'
@@ -22,3 +24,5 @@ registerOverlaySurface('unshare', UnshareDialog)
 registerOverlaySurface('palette', Palette)
 registerOverlaySurface('downloads', DownloadsPopover)
 registerOverlaySurface('permission', PermissionPopover)
+registerOverlaySurface('model-picker', ModelMenu)
+registerOverlaySurface('google-connect', GoogleConnectPopover)

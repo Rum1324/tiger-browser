@@ -1,11 +1,11 @@
-import { errorKey } from '@tiger/client'
-import type { ModelRef } from '@tiger/shared'
+import { errorKey, googleFlowKey } from '@tiger/client'
+import type { GoogleConnection, ModelRef } from '@tiger/shared'
 import { useMemo } from 'react'
 import { useServices } from '../app/context'
 import type { AppServices } from '../app/services'
 import { type Translate, translator } from '../i18n'
 import { popoverAt } from '../overlay/anchors'
-import type { MenuItemSpec } from '../overlay/surfaces'
+import type { GoogleConnectProps, MenuItemSpec } from '../overlay/surfaces'
 import { bindAttachReconfirm } from './attach'
 import { canRemember } from './permissions'
 
@@ -27,18 +27,31 @@ export async function presentMenu(
   items: MenuItemSpec[],
   anchor: string,
   side: 'below' | 'above' = 'below',
-  opts: { className?: string; label?: string; width?: number } = {},
+  opts: {
+    className?: string
+    label?: string
+    width?: number
+    foot?: string
+    align?: 'start' | 'end'
+  } = {},
 ): Promise<string | null> {
   const height = Math.min(
     480,
     16 +
       items.reduce((h, i) => h + (i.detail ? 44 : 32), 0) +
-      items.filter((i) => i.separatorBefore).length * 9,
+      items.filter((i) => i.separatorBefore).length * 9 +
+      (opts.foot ? 64 : 0),
   )
-  const placement = popoverAt(anchor, 'menu', side, 'end', anchor === 'space-menu' ? 4 : 6)
+  const placement = popoverAt(
+    anchor,
+    'menu',
+    side,
+    opts.align ?? 'end',
+    anchor === 'space-menu' ? 4 : 6,
+  )
   if (placement.mode === 'popover')
     placement.size = { width: opts.width ?? placement.size.width, height }
-  const { width: _w, ...props } = opts
+  const { width: _w, align: _a, ...props } = opts
   const outcome = await s.overlay.open('menu', { items, ...props }, placement).outcome
   return outcome.status === 'result' ? outcome.value : null
 }
@@ -133,15 +146,28 @@ export async function presentCreateSpace(s: AppServices): Promise<string | null>
 
 // ── The model menu (12) ──────────────────────────────────────────────────────
 
+/** The model menu's rectangle: upward from the model button, left edges aligned, sized to its rows. */
+function modelMenuPlacement(models: readonly { provider: string }[]) {
+  const companies = new Set(models.map((m) => m.provider)).size
+  const placement = popoverAt('model', 'model-picker', 'above', 'start')
+  if (placement.mode === 'popover')
+    placement.size = { width: 360, height: 4 + companies * 36 + models.length * 30 + 48 }
+  return placement
+}
+
 /** The model menu above the composer's model button; the choice applies to the next question. */
 export async function presentModelPicker(s: AppServices): Promise<ModelRef | null> {
   const m = s.client.models.store.getState()
   const outcome = await s.overlay.open(
     'model-picker',
     { models: m.models, selected: m.selected, defaultRef: m.memberDefault ?? m.serverDefault },
-    popoverAt('model', 'model-picker', 'above'),
+    modelMenuPlacement(m.models),
   ).outcome
   if (outcome.status !== 'result') return null
+  if (outcome.value === 'default') {
+    s.router.go({ name: 'settings', section: 'general' })
+    return null
+  }
   s.client.models.select(outcome.value)
   return outcome.value
 }
@@ -150,6 +176,31 @@ export async function presentModelPicker(s: AppServices): Promise<ModelRef | nul
 
 export type ExportTarget = 'google' | 'copy' | 'file'
 
+/**
+ * The export menu's items (18a, DESIGN.md 11.11): Google Docs with where it goes or what it needs
+ * (disabled when the server has no Google client), the clipboard, a file. Pure.
+ */
+export function exportMenuItems(t: Translate, google: GoogleConnection | null): MenuItemSpec[] {
+  const configured = google?.configured ?? false
+  return [
+    {
+      id: 'google',
+      icon: 'doc',
+      label: t('export.googleDoc'),
+      detail: !configured
+        ? t('export.google.not-configured')
+        : google?.connected && google.email
+          ? t('export.googleSub', { email: google.email })
+          : t('export.googleNeeds'),
+      disabled: !configured,
+      leaves: true,
+    },
+    { id: 'copy', icon: 'copy', label: t('export.copy'), detail: t('export.copySub') },
+    { id: 'file', icon: 'download', label: t('export.saveFile'), detail: t('export.saveSub') },
+  ]
+}
+
+/** 「書き出す ▾」 under an answer: 6 px under the action row, aligned with its left edge. */
 export async function presentExportMenu(
   s: AppServices,
   anchor = 'export',
@@ -157,14 +208,48 @@ export async function presentExportMenu(
   const t = tOf(s)
   const id = await presentMenu(
     s,
-    [
-      { id: 'google', label: t('export.googleDoc') },
-      { id: 'copy', label: t('export.copy') },
-      { id: 'file', label: t('export.saveFile') },
-    ],
+    exportMenuItems(t, s.client.google.store.getState().connection),
     anchor,
+    'below',
+    { className: 'menu--export', label: t('export.title'), width: 320, foot: t('export.foot'), align: 'start' },
   )
   return id === 'google' || id === 'copy' || id === 'file' ? id : null
+}
+
+/**
+ * Connect Google Drive before exporting (18b): the popover says what Tiger can and cannot do, then
+ * waits while the consent runs in the system browser. Resolves true once connected (the popover
+ * closes and the caller exports at once), false when the member cancels.
+ */
+export async function presentGoogleConnect(s: AppServices, anchor = 'export'): Promise<boolean> {
+  const g = s.client.google
+  const props = (): GoogleConnectProps => {
+    const st = g.store.getState()
+    return {
+      phase: st.phase === 'connecting' ? 'waiting' : 'ask',
+      error: st.phase !== 'connecting' && st.error ? { key: googleFlowKey(st.error) } : null,
+    }
+  }
+  let connected = false
+  const placement = popoverAt(anchor, 'popover', 'below', 'start')
+  if (placement.mode === 'popover') placement.size = { width: 336, height: 300 }
+  const handle = s.overlay.open('google-connect', { phase: 'ask', error: null }, placement, {
+    async onEvent(e) {
+      if (e.type === 'cancel') return handle.close('closed')
+      if (e.type === 'stop') return void g.cancel()
+      handle.update({ phase: 'waiting', error: null })
+      connected = await g.connect()
+      if (connected) handle.close('closed')
+      else handle.update(props())
+    },
+  })
+  const off = g.store.subscribe(() => {
+    if (!connected) handle.update(props())
+  })
+  await handle.outcome
+  off()
+  if (!connected && g.store.getState().phase === 'connecting') void g.cancel()
+  return connected
 }
 
 export type SharedPageChoice = 'open-item' | 'share-version' | 'unshare' | 'ledger' | 'check'
@@ -342,6 +427,7 @@ export function usePresenters() {
       createSpace: () => presentCreateSpace(s),
       modelPicker: () => presentModelPicker(s),
       exportMenu: (anchor?: string) => presentExportMenu(s, anchor),
+      googleConnect: (anchor?: string) => presentGoogleConnect(s, anchor),
       sharedPageMenu: (opts: {
         stale: boolean
         canUnshare: boolean

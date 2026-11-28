@@ -1,6 +1,6 @@
 import { answerToMarkdown, googleExportKey, googleFlowKey } from '@tiger/client'
 import type { GoogleConnection } from '@tiger/shared'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useServices, useT } from '../app/context'
 import type { Notice } from '../i18n'
 import { shallow, useStore } from '../lib/store'
@@ -22,6 +22,8 @@ export type ExportStatus =
 
 export interface ExportView {
   status: ExportStatus
+  /** The answer the status belongs to (the outcome block is drawn under it). */
+  messageId: string | null
   google: GoogleConnection | null
   googlePhase: 'idle' | 'connecting' | 'disconnecting'
   googleError: Notice | null
@@ -47,9 +49,18 @@ export function fileNameOf(title: string): string {
 }
 
 export function useExport(): ExportView {
-  const { client } = useServices()
+  const { client, askUi } = useServices()
   const t = useT()
-  const [status, setStatus] = useState<ExportStatus>({ state: 'idle' })
+  const { exportStatus: status, exportMessageId: messageId } = useStore(
+    askUi,
+    (s) => ({ exportStatus: s.exportStatus, exportMessageId: s.exportMessageId }),
+    shallow,
+  )
+  const setStatus = useCallback(
+    (next: ExportStatus, id?: string | null) =>
+      askUi.setState(id === undefined ? { exportStatus: next } : { exportStatus: next, exportMessageId: id }),
+    [askUi],
+  )
   const g = useStore(client.google.store, (s) => s, shallow)
   const spaceId = useStore(client.spaces.store, (s) => s.currentSpaceId)
 
@@ -61,13 +72,14 @@ export function useExport(): ExportView {
   return useMemo(
     () => ({
       status,
+      messageId,
       google: g.connection,
       googlePhase: g.phase,
       googleError: g.error ? { key: googleFlowKey(g.error) } : null,
       markdownOf,
       async toGoogleDoc({ title, message }) {
         if (!spaceId) return false
-        setStatus({ state: 'working', target: 'google' })
+        setStatus({ state: 'working', target: 'google' }, message.id)
         const r = await client.exports.googleDoc({
           spaceId,
           title: title.slice(0, 300) || 'Tiger',
@@ -81,7 +93,7 @@ export function useExport(): ExportView {
         return r.ok
       },
       async toFile({ title, message }) {
-        setStatus({ state: 'working', target: 'file' })
+        setStatus({ state: 'working', target: 'file' }, message.id)
         try {
           const path = await client.exports.saveFile({
             suggestedName: fileNameOf(title),
@@ -100,7 +112,7 @@ export function useExport(): ExportView {
         }
       },
       async copy(message) {
-        setStatus({ state: 'working', target: 'copy' })
+        setStatus({ state: 'working', target: 'copy' }, message.id)
         try {
           await client.exports.copyMarkdown(markdownOf(message))
           setStatus({ state: 'done', target: 'copy', notice: { key: 'export.copied' } })
@@ -113,8 +125,8 @@ export function useExport(): ExportView {
       connectGoogle: () => client.google.connect(),
       cancelGoogle: () => client.google.cancel(),
       disconnectGoogle: () => client.google.disconnect(),
-      reset: () => setStatus({ state: 'idle' }),
+      reset: () => setStatus({ state: 'idle' }, null),
     }),
-    [status, g, spaceId, client, markdownOf],
+    [status, messageId, setStatus, g, spaceId, client, markdownOf],
   )
 }
