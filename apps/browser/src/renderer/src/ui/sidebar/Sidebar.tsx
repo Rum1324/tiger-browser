@@ -2,11 +2,11 @@ import { useRef, useState } from 'react'
 import { useLocale, useServices, useT } from '../../app/context'
 import { useSurface } from '../../app/surface'
 import { useNow } from '../../app/useNow'
+import { useServerConnection } from '../../features/connection'
 import { presentCreateSpace, presentSpaceMenu } from '../../features/presenters'
 import { type SidebarTab, type SidebarView, useSidebar } from '../../features/sidebar'
-import { useTabs } from '../../features/tabs'
+import { useOpenTab, useTabs } from '../../features/tabs'
 import { useEffectiveLayout } from '../../layout/regions'
-import { useServerConnection } from '../../features/connection'
 import { familyName, formatTime, formatWhen, hostOf } from '../../lib/format'
 import { Avatar } from '../components/Avatar'
 import { IconButton } from '../components/Button'
@@ -90,6 +90,7 @@ function SpaceHead({ view }: { view: SidebarView }) {
       <button
         type="button"
         className="space-home"
+        data-testid="space-header"
         aria-label={`${space.name}：${t('sidebar.openHome')}`}
         aria-current={home ? 'page' : undefined}
         onClick={() => toggle({ name: 'space-home', section: 'items' })}
@@ -128,6 +129,7 @@ function SpaceMenuButton({ expanded, onOpen }: { expanded: boolean; onOpen(open:
       aria-haspopup="menu"
       aria-expanded={expanded}
       data-overlay-anchor="space-menu"
+      data-testid="space-menu-button"
       onClick={() => {
         onOpen(true)
         void presentSpaceMenu(services).finally(() => onOpen(false))
@@ -229,6 +231,8 @@ function Shelf({ view }: { view: SidebarView }) {
               <button
                 type="button"
                 className={cx('item', current && 'is-current')}
+                data-testid="shelf-item"
+                data-item-id={item.id}
                 aria-current={current ? 'true' : undefined}
                 onClick={() => go({ name: 'item', itemId: item.id })}
               >
@@ -259,6 +263,7 @@ function Shelf({ view }: { view: SidebarView }) {
 function Pocket({ view }: { view: SidebarView }) {
   const t = useT()
   const tabs = useTabs()
+  const openTab = useOpenTab()
   const [scrolled, setScrolled] = useState(false)
   const scroller = useRef<HTMLDivElement>(null)
   const label = view.privateWindow ? t('zone.window') : t('zone.local')
@@ -284,7 +289,7 @@ function Pocket({ view }: { view: SidebarView }) {
                 title={tabTitle(r.tab, t)}
                 aria-label={tabTitle(r.tab, t)}
                 aria-current={r.active ? 'page' : undefined}
-                onClick={() => tabs.activate(r.tab.id)}
+                onClick={() => openTab(r.tab.id)}
               >
                 <Favicon src={r.tab.faviconUrl} />
                 {r.mark?.kind === 'fresh' ? <i className="pin-pip" /> : null}
@@ -318,6 +323,7 @@ function Pocket({ view }: { view: SidebarView }) {
 function PocketTab({ row }: { row: SidebarTab }) {
   const t = useT()
   const tabs = useTabs()
+  const openTab = useOpenTab()
   const tab = row.tab
   const title = tabTitle(tab, t)
   const glyph = tab.loadError
@@ -333,7 +339,7 @@ function PocketTab({ row }: { row: SidebarTab }) {
         type="button"
         className={cx('tab', row.active && 'is-active')}
         aria-current={row.active ? 'page' : undefined}
-        onClick={() => tabs.activate(tab.id)}
+        onClick={() => openTab(tab.id)}
         onAuxClick={(e) => {
           if (e.button === 1) tabs.close(tab.id)
         }}
@@ -408,6 +414,7 @@ function Footer({ view }: { view: SidebarView }) {
       <button
         type="button"
         className={cx('me', settings && 'is-active')}
+        data-testid="sidebar-me"
         aria-label={t('sidebar.account', { name: view.me?.name ?? '' })}
         aria-pressed={settings}
         onClick={() => toggle({ name: 'settings', section: 'general' })}

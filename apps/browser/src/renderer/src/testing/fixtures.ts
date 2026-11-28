@@ -1,6 +1,5 @@
 import { sha256Hex } from '@tiger/client'
 import type {
-  InvitePreview,
   AuditEvent,
   Bookmark,
   Citation,
@@ -8,6 +7,7 @@ import type {
   ExtractedPage,
   HistoryEntry,
   Invite,
+  InvitePreview,
   Item,
   ItemVersionRef,
   Message,

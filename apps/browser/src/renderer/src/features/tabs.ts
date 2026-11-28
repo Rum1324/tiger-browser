@@ -1,6 +1,6 @@
 import { tabLookupKey, type UrlShareState } from '@tiger/client'
 import type { Tab, TabsState } from '@tiger/shared'
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useServices } from '../app/context'
 import { shallow, useStore } from '../lib/store'
 
@@ -158,3 +158,20 @@ export function useTabZones(): TabsView {
 }
 
 export { shallow }
+
+/**
+ * Show a tab from the sidebar: activate it and, when a surface of Tiger's own (Space home,
+ * settings, an item) covers the page card, go back to the page so the member sees the tab.
+ */
+export function useOpenTab(): (tabId: string) => void {
+  const { bridge, router } = useServices()
+  return useCallback(
+    (tabId: string) => {
+      void bridge.invoke('tabs.activate', { tabId }).catch(() => {})
+      const route = router.store.getState().route
+      if (route.name === 'space-home' || route.name === 'settings' || route.name === 'item')
+        router.go({ name: 'page' })
+    },
+    [bridge, router],
+  )
+}

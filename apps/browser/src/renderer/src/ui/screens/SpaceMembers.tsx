@@ -215,7 +215,8 @@ export function MembersSide() {
   const [tried, setTried] = useState(false)
   // The link is shown once: only a link made while this page is open (leaving drops the box).
   const initialInvite = useRef(m.lastInvite?.invite.id ?? null)
-  const made = m.lastInvite && m.lastInvite.invite.id !== initialInvite.current ? m.lastInvite : null
+  const made =
+    m.lastInvite && m.lastInvite.invite.id !== initialInvite.current ? m.lastInvite : null
   const linkRef = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
     if (!made || !linkRef.current) return

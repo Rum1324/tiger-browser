@@ -27,7 +27,7 @@ async function cookieShownIn(t: TigerApp, page = t.ui): Promise<string> {
 describe('persistence across restart', () => {
   it('keeps cookies, history, tabs, bookmarks and settings, but nothing from a private window', async () => {
     // ── First run ──
-    const a = await launch({ userDataDir: dir })
+    const a = await launch({ userDataDir: dir, ui: 'harness' })
     const first = (await a.tabsState()).tabs[0]?.id as string
     await a.invoke('tabs.navigate', {
       tabId: first,
@@ -86,7 +86,7 @@ describe('persistence across restart', () => {
     await a.close()
 
     // ── Second run, same profile ──
-    const b = await launch({ userDataDir: dir })
+    const b = await launch({ userDataDir: dir, ui: 'harness' })
     try {
       expect(b.uiPages()).toHaveLength(1)
       const restored = await waitFor(
@@ -128,7 +128,7 @@ describe('session restore with several windows', () => {
   it('reopens every normal window with its tabs, not only the one focused last', async () => {
     const profile = tempDir('persist-multi')
     try {
-      const a = await launch({ userDataDir: profile })
+      const a = await launch({ userDataDir: profile, ui: 'harness' })
       const first = (await a.tabsState()).tabs[0]?.id as string
       await a.invoke('tabs.navigate', { tabId: first, input: url('/one') })
       await waitForTab(a, first, (x) => x.title === 'Page One' && !x.isLoading, 'one')
@@ -143,7 +143,7 @@ describe('session restore with several windows', () => {
       await waitForTab(a, lone, (x) => x.title === 'Probe' && !x.isLoading, 'probe', second)
       await a.close()
 
-      const b = await launch({ userDataDir: profile })
+      const b = await launch({ userDataDir: profile, ui: 'harness' })
       try {
         const windows = await waitFor(
           async () => {

@@ -41,7 +41,13 @@ export function PersonMessage({
 }) {
   const t = useT()
   return (
-    <article className="msg msg--person" data-message={m.id}>
+    <article
+      className="msg msg--person"
+      data-message={m.id}
+      data-testid="message"
+      data-role="user"
+      data-phase={m.phase}
+    >
       <header className="msg-head">
         <Avatar
           name={m.message.author.name}
@@ -53,7 +59,9 @@ export function PersonMessage({
         <span className="msg-name">{m.message.author.name}</span>
         <time dateTime={m.message.createdAt}>{formatTime(m.message.createdAt)}</time>
       </header>
-      <div className="msg-text">{withMentions(m.text)}</div>
+      <div className="msg-text" data-testid="message-text">
+        {withMentions(m.text)}
+      </div>
       {m.message.attachments.map((a) => (
         <p className="msg-attach" key={a.url}>
           <Icon name="frame" />
@@ -168,7 +176,13 @@ export function Sources({
       {[...citations]
         .sort((a, b) => a.n - b.n)
         .map((c) => (
-          <li className={c.available ? 'source' : 'source source--gone'} key={c.n}>
+          <li
+            className={c.available ? 'source' : 'source source--gone'}
+            key={c.n}
+            data-testid="citation"
+            data-item-id={c.itemId}
+            data-available={c.available}
+          >
             <Cite
               n={c.n}
               gone={!c.available}
@@ -345,10 +359,23 @@ export function AiMessage({
   const streaming = m.phase === 'streaming'
   const ended = m.phase === 'failed' || m.phase === 'aborted'
   return (
-    <article className="msg msg--ai" data-message={m.id} aria-busy={streaming || undefined}>
+    <article
+      className="msg msg--ai"
+      data-message={m.id}
+      data-testid="message"
+      data-role="assistant"
+      data-phase={m.phase}
+      aria-busy={streaming || undefined}
+    >
       <AiHead m={m} modelLabel={modelLabel} asker={asker} />
       {streaming ? <Steps m={m} attached={attached} shared={shared} /> : null}
-      <Answer text={m.text} citations={m.citations} onCite={onCite} caret={streaming} />
+      <Answer
+        text={m.text}
+        citations={m.citations}
+        onCite={onCite}
+        caret={streaming}
+        testId="message-text"
+      />
       {ended ? halt : null}
       {streaming ? null : (
         <>

@@ -1,6 +1,6 @@
+import { formatDate } from '../../lib/format'
 import { useOverlaySurface } from '../../overlay/OverlayRoot'
 import type { InviteSheetProps } from '../../overlay/surfaces'
-import { formatDate } from '../../lib/format'
 import { Button } from '../components/Button'
 import { Byline } from '../components/Byline'
 import { Dialog, DialogColumns, DialogNote } from '../components/Dialog'
@@ -44,69 +44,69 @@ export function InviteDialog() {
   ) : null
   const dismiss = () => api.emit({ type: 'dismiss' })
   return (
-      <Dialog
-        testId="invite-dialog"
-        hue={pv?.hue ?? 'none'}
-        lead={lead}
-        title={title}
-        byline={byline}
-        error={refused && p.error ? t(p.error.key, p.error.vars) : null}
-        footer={
-          refused ? (
-            <>
-              {p.canSignOut ? (
-                <Button onClick={() => api.emit({ type: 'sign-out' })}>{t('signIn.signOut')}</Button>
-              ) : null}
-              <Button variant="ink" data-autofocus onClick={dismiss}>
-                {t('common.close')}
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button disabled={p.busy} onClick={dismiss} data-testid="invite-dismiss">
-                {t('invite.dismiss')}
-              </Button>
-              <Button
-                variant="space"
-                keys={['return']}
-                data-autofocus
-                disabled={p.busy || p.previewLoading || !pv}
-                data-testid="invite-accept"
-                onClick={() => api.emit({ type: 'accept' })}
-              >
-                {p.busy ? t('invite.joining') : t('invite.accept')}
-              </Button>
-            </>
-          )
-        }
-      >
-        {refused ? null : (
+    <Dialog
+      testId="invite-dialog"
+      hue={pv?.hue ?? 'none'}
+      lead={lead}
+      title={title}
+      byline={byline}
+      error={refused && p.error ? t(p.error.key, p.error.vars) : null}
+      footer={
+        refused ? (
           <>
-            <DialogColumns
-              columns={[
-                {
-                  label: (
-                    <>
-                      <Icon name="arrowRight" size={14} />
-                      {t('invite.ifJoin')}
-                    </>
-                  ),
-                  items: [t('invite.ifJoin.1'), t('invite.ifJoin.2')],
-                },
-                {
-                  label: (
-                    <>
-                      <Icon name="laptop" size={14} />
-                      {t('invite.unchanged')}
-                    </>
-                  ),
-                  items: [t('invite.unchanged.1'), t('invite.unchanged.2'), t('invite.unchanged.3')],
-                },
-              ]}
-            />
-            {p.email ? <DialogNote>{t('invite.as', { email: p.email })}</DialogNote> : null}
+            {p.canSignOut ? (
+              <Button onClick={() => api.emit({ type: 'sign-out' })}>{t('signIn.signOut')}</Button>
+            ) : null}
+            <Button variant="ink" data-autofocus onClick={dismiss}>
+              {t('common.close')}
+            </Button>
           </>
-        )}
-      </Dialog>
+        ) : (
+          <>
+            <Button disabled={p.busy} onClick={dismiss} data-testid="invite-dismiss">
+              {t('invite.dismiss')}
+            </Button>
+            <Button
+              variant="space"
+              keys={['return']}
+              data-autofocus
+              disabled={p.busy || p.previewLoading || !pv}
+              data-testid="invite-accept"
+              onClick={() => api.emit({ type: 'accept' })}
+            >
+              {p.busy ? t('invite.joining') : t('invite.accept')}
+            </Button>
+          </>
+        )
+      }
+    >
+      {refused ? null : (
+        <>
+          <DialogColumns
+            columns={[
+              {
+                label: (
+                  <>
+                    <Icon name="arrowRight" size={14} />
+                    {t('invite.ifJoin')}
+                  </>
+                ),
+                items: [t('invite.ifJoin.1'), t('invite.ifJoin.2')],
+              },
+              {
+                label: (
+                  <>
+                    <Icon name="laptop" size={14} />
+                    {t('invite.unchanged')}
+                  </>
+                ),
+                items: [t('invite.unchanged.1'), t('invite.unchanged.2'), t('invite.unchanged.3')],
+              },
+            ]}
+          />
+          {p.email ? <DialogNote>{t('invite.as', { email: p.email })}</DialogNote> : null}
+        </>
+      )}
+    </Dialog>
   )
 }

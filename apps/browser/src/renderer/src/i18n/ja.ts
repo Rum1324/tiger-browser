@@ -234,7 +234,8 @@ export const ja = {
   'invites.email': 'メールアドレス（任意）',
   'invites.link': '招待リンク',
   'invites.copyLink': 'リンクをコピー',
-  'invites.linkOnce': 'このリンクは一度だけ表示されます。1人が1回だけ使えます。{date}まで有効です。',
+  'invites.linkOnce':
+    'このリンクは一度だけ表示されます。1人が1回だけ使えます。{date}まで有効です。',
   'invites.revoke': '招待を取り消す',
   'invites.pending': '招待中',
   'invites.expires': '{date}まで',
@@ -315,13 +316,15 @@ export const ja = {
   'searchEngine.bing': 'Bing',
   'settings.server': 'サーバー',
   'settings.blockedHosts': '共有しないサイト',
-  'settings.blockedHostsNote': 'ここに加えたサイトのページは、共有も添付もできなくなります。サブドメインも含みます。',
+  'settings.blockedHostsNote':
+    'ここに加えたサイトのページは、共有も添付もできなくなります。サブドメインも含みます。',
   'settings.blockedHostsAdd': '追加',
   'settings.blockedHostsRemove': '削除',
   'settings.version': 'Tiger {version}',
   // ── Sign-in and first run ──
   'signIn.title': 'Tigerにサインイン',
-  'signIn.note': 'サインインすると、スペースをつくり、メンバーが共有したページをもとに質問できます。',
+  'signIn.note':
+    'サインインすると、スペースをつくり、メンバーが共有したページをもとに質問できます。',
   'signIn.google': 'Googleでサインイン',
   'signIn.dev': '開発用ログイン',
   'signIn.email': 'メールアドレス',
@@ -791,14 +794,16 @@ export const ja = {
   'spaceMenu.edit': '名前・印・色を変える…',
   'spaceMenu.join': '招待リンクで参加…',
   'spaceMenu.joinTitle': '招待リンクで参加',
-  'spaceMenu.joinLede': 'オーナーから受け取った招待リンクを貼り付けてください。参加する前に、スペースの名前と招待した人を確かめられます。',
+  'spaceMenu.joinLede':
+    'オーナーから受け取った招待リンクを貼り付けてください。参加する前に、スペースの名前と招待した人を確かめられます。',
   'invite.unreadable': '招待リンクを読み取れません。',
   'invite.joined': '「{space}」に参加しました',
   'invite.title': '「{space}」に招待されています',
   'invite.by': '{name}が招待',
   'invite.validUntil': '{date}まで有効',
   'invite.ifJoin': '参加すると',
-  'invite.ifJoin.1': 'メンバーが共有したページと、スペースのスレッドを読めます。これまでの分も含みます。',
+  'invite.ifJoin.1':
+    'メンバーが共有したページと、スペースのスレッドを読めます。これまでの分も含みます。',
   'invite.ifJoin.2': 'メンバーに、あなたの名前、メールアドレス、写真が見えます。',
   'invite.unchanged': '変わらないこと',
   'invite.unchanged.1': 'このMacで開いているタブは、誰にも伝わりません。',
@@ -809,12 +814,14 @@ export const ja = {
   'invite.unusable': 'この招待は使えません',
   'invite.afterSignIn': 'サインインすると、招待を開きます。',
   'spaces.editTitle': 'スペースの名前・印・色',
-  'spaces.createLede': 'スペースは、プロジェクトごとの共有の場です。ここに入るのは、あなたやメンバーが共有したページだけです。',
+  'spaces.createLede':
+    'スペースは、プロジェクトごとの共有の場です。ここに入るのは、あなたやメンバーが共有したページだけです。',
   'spaces.nameLabel': '名前',
   'spaces.seal': '印',
   'spaces.sealReadOnly': '印は名前の最初の一文字です',
   'spaces.colorLabel': 'スペースの色',
-  'spaces.colorNote': 'ウインドウのふちと、共有したページを囲む線がこの色になります。色はスペースだけを表します。',
+  'spaces.colorNote':
+    'ウインドウのふちと、共有したページを囲む線がこの色になります。色はスペースだけを表します。',
   'spaces.ownerNote': 'あなたがオーナーになります。',
   'spaces.createConfirm': 'スペースをつくる',
   'spaces.creating': 'つくっています…',
@@ -844,7 +851,8 @@ export const ja = {
   'invites.createdAt': '{date}に作成',
   'invites.once': '1人が1回だけ使えます',
   'invites.heading': 'メンバーを招待',
-  'invites.emailNote': '入れると、そのアドレスでサインインした人だけが使えます。空のままなら、リンクを受け取った人が使えます。',
+  'invites.emailNote':
+    '入れると、そのアドレスでサインインした人だけが使えます。空のままなら、リンクを受け取った人が使えます。',
   'invites.emailInvalid': 'メールアドレスの形ではありません。',
   'invites.justMade': 'いまつくったリンク',
   'invites.canRead': '参加した人が読めるもの',
@@ -881,21 +889,30 @@ export const ja = {
   'signIn.stopWaiting': '待つのをやめる',
   'signIn.failed': 'サインインできませんでした',
   'signIn.receives': 'サインインでTigerに届くもの、届かないもの',
-  'signIn.receives.1': '名前、メールアドレス、プロフィール写真／参加したスペースのメンバーに見えます。',
-  'signIn.receives.2': 'Googleのパスワードは受け取りません／サインインはGoogleの画面で行い、Tigerには結果だけが届きます。',
-  'signIn.receives.3': 'ドライブやメールの中身は見ません／Googleドキュメントへの書き出しは、はじめて使うときに、別に確かめます。',
-  'signIn.receives.4': '開いているページは、このMacに残ります／共有するか、質問に添付するまで、ページの内容は送りません。',
+  'signIn.receives.1':
+    '名前、メールアドレス、プロフィール写真／参加したスペースのメンバーに見えます。',
+  'signIn.receives.2':
+    'Googleのパスワードは受け取りません／サインインはGoogleの画面で行い、Tigerには結果だけが届きます。',
+  'signIn.receives.3':
+    'ドライブやメールの中身は見ません／Googleドキュメントへの書き出しは、はじめて使うときに、別に確かめます。',
+  'signIn.receives.4':
+    '開いているページは、このMacに残ります／共有するか、質問に添付するまで、ページの内容は送りません。',
   'signIn.noAutofill': 'サイトのパスワードの自動入力とパスキーには、まだ対応していません。',
   'firstRun.place': 'はじめに',
   'firstRun.sealHelp': 'スペースを一文字で表します。タブ、引用、共有の記録につきます。',
   'firstRun.colorHelp': '色はスペースだけを表します。ウインドウのふちがこの色になります。',
   'firstRun.inviteLater': 'メンバーはあとで招待できます。',
   'firstRun.legend': 'ページのふちが、読める人を表します',
-  'firstRun.edge.none': 'ふちなし／このMacのみ／共有するまで、ページの内容はこのMacから出ません。開いているタブは、誰にも伝わりません。',
-  'firstRun.edge.closed': 'スペースの色の実線／スペースが読める／メンバーとAIが、共有した版を読めます。送る前に、送る文章をそのまま確かめます。',
-  'firstRun.edge.open': '上が開いた実線／ページが共有後に更新されています／スペースにあるのは前の版です。新しい版は、もう一度確かめてから共有します。',
-  'firstRun.edge.frame': '破線／次の質問にだけ添付／質問ひとつにだけ付けて、選んだモデルの提供元に送ります。スペースには入りません。',
-  'firstRun.legendFoot': '銀行、メール、パスワード管理、ログインのページと、プライベートウインドウは、共有も添付もできません。',
+  'firstRun.edge.none':
+    'ふちなし／このMacのみ／共有するまで、ページの内容はこのMacから出ません。開いているタブは、誰にも伝わりません。',
+  'firstRun.edge.closed':
+    'スペースの色の実線／スペースが読める／メンバーとAIが、共有した版を読めます。送る前に、送る文章をそのまま確かめます。',
+  'firstRun.edge.open':
+    '上が開いた実線／ページが共有後に更新されています／スペースにあるのは前の版です。新しい版は、もう一度確かめてから共有します。',
+  'firstRun.edge.frame':
+    '破線／次の質問にだけ添付／質問ひとつにだけ付けて、選んだモデルの提供元に送ります。スペースには入りません。',
+  'firstRun.legendFoot':
+    '銀行、メール、パスワード管理、ログインのページと、プライベートウインドウは、共有も添付もできません。',
   'settings.navLabel': '設定の項目',
   'settings.chromium': 'Chromium {version}',
   'settings.searchNote': 'アドレス欄に入れた言葉は、ここで選んだ検索エンジンに送られます。',
@@ -903,17 +920,21 @@ export const ja = {
   'settings.blockedHostsRemoveNamed': '{host}を削除',
   'settings.hostInvalid': 'サイトのアドレスではありません。example.comの形で入力してください。',
   'settings.builtin': 'はじめから共有できないページ',
-  'settings.builtinNote': 'この一覧は変えられません。画面の上だけでなく、Tigerの本体で止めています。',
-  'settings.builtinList': '金融サービス、メール、パスワード管理、ログインやアカウント、行政手続き、社内やローカルのアドレス、プライベートウインドウ。',
+  'settings.builtinNote':
+    'この一覧は変えられません。画面の上だけでなく、Tigerの本体で止めています。',
+  'settings.builtinList':
+    '金融サービス、メール、パスワード管理、ログインやアカウント、行政手続き、社内やローカルのアドレス、プライベートウインドウ。',
   'settings.sitePermissions': 'サイトに覚えた許可',
-  'settings.sitePermissionsNote': '「次回からも同じにする」で覚えた答えです。取り消すと、次に求められたときにまた確かめます。',
+  'settings.sitePermissionsNote':
+    '「次回からも同じにする」で覚えた答えです。取り消すと、次に求められたときにまた確かめます。',
   'settings.permAllowed': '許可',
   'settings.permDenied': '許可しない',
   'settings.permRevoke': '取り消す',
   'settings.permRevokeNamed': '{origin}の許可を取り消す',
   'settings.permNone': '覚えている許可はありません。',
   'settings.defaultModel': '既定のモデル',
-  'settings.defaultModelNote': '質問ごとに変えられます。質問と、関係する共有の部分は、選んだモデルの提供元に送られます。',
+  'settings.defaultModelNote':
+    '質問ごとに変えられます。質問と、関係する共有の部分は、選んだモデルの提供元に送られます。',
   'settings.noModel': 'サインインすると選べます',
   'settings.signIn': 'サインイン',
   'settings.googleDrive': 'Googleドライブ',

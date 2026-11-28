@@ -16,6 +16,11 @@ export interface LaunchOptions {
   args?: string[]
   /** Extra environment variables for the app process. */
   env?: Record<string, string>
+  /**
+   * The UI the window loads: the product UI (default), or the developer harness for suites that
+   * test the engine below any designed screen (its overlay test surface, its capture button).
+   */
+  ui?: 'app' | 'harness'
 }
 
 export interface TigerApp {
@@ -79,8 +84,7 @@ export async function launch(opts: LaunchOptions): Promise<TigerApp> {
       TIGER_USER_DATA_DIR: opts.userDataDir,
       TIGER_DOWNLOADS_DIR: opts.downloadsDir ?? join(opts.userDataDir, 'Downloads'),
       ELECTRON_RENDERER_URL: '',
-      // The suite drives the developer harness; shell.e2e.ts overrides this to test the product UI.
-      TIGER_UI: 'harness',
+      TIGER_UI: opts.ui ?? 'app',
       ...opts.env,
     },
     timeout: 30_000,

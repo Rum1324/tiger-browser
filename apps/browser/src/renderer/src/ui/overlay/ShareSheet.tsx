@@ -53,9 +53,14 @@ export function ShareSheet() {
   const sending = p.phase === 'sending'
   const canConfirm = p.phase === 'preview'
   return (
-    <Sheet label={t(update ? 'sheet.confirmVersion' : 'sheet.confirmShare')} hue={space?.hue}>
+    <Sheet
+      label={t(update ? 'sheet.confirmVersion' : 'sheet.confirmShare')}
+      hue={space?.hue}
+      testId="share-sheet"
+    >
       <PagePane
         t={t}
+        mdTestId="share-preview-markdown"
         title={title}
         page={page}
         meta={page ? pageMeta(t, page, [changedPart]) : undefined}

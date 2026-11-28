@@ -78,6 +78,7 @@ export function Toolbar({ actions }: { actions?: ReactNode }) {
             className="ask"
             pressed={ask.open}
             data-overlay-anchor="ask"
+            data-testid="ask-toggle"
             onClick={ask.toggle}
           >
             {t('ask.open')}

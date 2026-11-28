@@ -472,7 +472,8 @@ const shareThread = shot('17-share-thread-confirm', {
   },
 })
 const settings = shot('19-settings', {
-  description: 'Settings: two sites never shared, Google Drive connected, one remembered permission.',
+  description:
+    'Settings: two sites never shared, Google Drive connected, one remembered permission.',
   tabs: BROWSING,
   route: { name: 'settings', section: 'general' },
   edit: (w) => {

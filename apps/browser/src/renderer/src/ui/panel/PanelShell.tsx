@@ -33,7 +33,13 @@ export function PanelShell({ children }: { children?: ReactNode }) {
         <Button size="sm" variant="quiet" disabled={!ask.canStartNew} onClick={ask.startNew}>
           {t('ask.new')}
         </Button>
-        <IconButton icon="close" paper label={t('ask.close')} onClick={() => ask.setOpen(false)} />
+        <IconButton
+          icon="close"
+          paper
+          label={t('ask.close')}
+          data-testid="panel-close"
+          onClick={() => ask.setOpen(false)}
+        />
       </header>
       {conn.down ? (
         <div className="panel-note panel-note--conn" role="status">
@@ -44,7 +50,7 @@ export function PanelShell({ children }: { children?: ReactNode }) {
       <div className="panel-note">
         <Icon name="person" size={14} />
         <span>{t('ask.private')}</span>
-        <LinkButton onClick={() => void shareThread.present()}>
+        <LinkButton data-testid="share-thread-begin" onClick={() => void shareThread.present()}>
           {t('ask.shareThreadShort')}
         </LinkButton>
       </div>

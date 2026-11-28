@@ -53,7 +53,7 @@ async function recordGoogleEvents(t: TigerApp): Promise<() => Promise<GoogleConn
 
 describe('Google account through window.tiger', () => {
   it('signs in, connects, exports a Japanese document with a table, and disconnects', async () => {
-    const a = await launch({ userDataDir: dir, env: google.env() })
+    const a = await launch({ userDataDir: dir, env: google.env(), ui: 'harness' })
     try {
       const events = await recordGoogleEvents(a)
       expect(await a.invoke('google.status')).toEqual({
@@ -115,7 +115,7 @@ describe('Google account through window.tiger', () => {
     expect(Buffer.from(sealed ?? '', 'base64').toString('latin1')).not.toContain(refresh)
 
     // Next start: still connected; an expired access token is refreshed; disconnect clears it all.
-    const b = await launch({ userDataDir: dir, env: google.env() })
+    const b = await launch({ userDataDir: dir, env: google.env(), ui: 'harness' })
     try {
       const events = await recordGoogleEvents(b)
       expect((await b.invoke('google.status')).connected).toBe(true)
@@ -148,7 +148,7 @@ describe('Google account through window.tiger', () => {
     const before = google.requests.length
     // Endpoints still point at the fake: only the missing client id keeps the engine quiet.
     const { TIGER_GOOGLE_CLIENT_ID: _omit, ...env } = google.env()
-    const t = await launch({ userDataDir: other, env })
+    const t = await launch({ userDataDir: other, env, ui: 'harness' })
     try {
       const events = await recordGoogleEvents(t)
       const none = { configured: false, connected: false, email: null }

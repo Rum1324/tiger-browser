@@ -12,7 +12,11 @@ export function ProtectedListPopover() {
   const t = useOverlayT()
   const api = useOverlaySurface('protected-list')
   return (
-    <Popover title={t('settings.builtin')} labelledBy="protected-list-title" className="pop--protected">
+    <Popover
+      title={t('settings.builtin')}
+      labelledBy="protected-list-title"
+      className="pop--protected"
+    >
       <p>{t('settings.builtinNote')}</p>
       <ul className="protected" data-testid="protected-list">
         {api.props.categories.map((c) => (

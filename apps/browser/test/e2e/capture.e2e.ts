@@ -15,6 +15,7 @@ beforeAll(async () => {
   t = await launch({
     userDataDir: dir,
     args: [`--host-resolver-rules=MAP ${NEWS} 127.0.0.1, MAP ${BANK} 127.0.0.1`],
+    ui: 'harness',
   })
 })
 afterAll(async () => {

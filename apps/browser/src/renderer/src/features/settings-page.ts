@@ -67,8 +67,16 @@ export function presentProtectedList(s: AppServices, anchor = 'protected-list'):
 export function useSettingsPage(): SettingsPageView {
   const s = useServices()
   const { client, engine, router } = s
-  const session = useStore(client.session.store, (x) => ({ status: x.status, user: x.user }), shallow)
-  const google = useStore(client.google.store, (x) => ({ c: x.connection, phase: x.phase }), shallow)
+  const session = useStore(
+    client.session.store,
+    (x) => ({ status: x.status, user: x.user }),
+    shallow,
+  )
+  const google = useStore(
+    client.google.store,
+    (x) => ({ c: x.connection, phase: x.phase }),
+    shallow,
+  )
   const models = useStore(
     client.models.store,
     (x) => ({ models: x.models, def: x.memberDefault ?? x.serverDefault }),
@@ -78,8 +86,9 @@ export function useSettingsPage(): SettingsPageView {
   const serverUrl = useStore(engine.settings, (x) => x.value?.serverUrl ?? null)
   return useMemo(() => {
     const model = models.def
-      ? (models.models.find((m) => m.provider === models.def?.provider && m.id === models.def?.id) ??
-        null)
+      ? (models.models.find(
+          (m) => m.provider === models.def?.provider && m.id === models.def?.id,
+        ) ?? null)
       : null
     return {
       user: session.user,

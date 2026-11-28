@@ -204,7 +204,12 @@ function ItemDetailFor({ itemId }: { itemId: string }) {
             <>
               <p className="foot-note">{t('item.unshareNote')}</p>
               <div className="foot-btns foot-btns--start">
-                <Button icon="uncross" onClick={() => void v.unshare()} disabled={!item}>
+                <Button
+                  icon="uncross"
+                  data-testid="item-unshare"
+                  onClick={() => void v.unshare()}
+                  disabled={!item}
+                >
                   {t('sharedMenu.unshare')}
                 </Button>
               </div>

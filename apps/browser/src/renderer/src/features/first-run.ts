@@ -47,7 +47,10 @@ export function useFirstRun(): FirstRunView {
   return useMemo(
     () => ({
       busy: s.mutation.status === 'loading',
-      error: s.mutation.status === 'error' && s.mutation.error ? { key: errorKey(s.mutation.error) } : null,
+      error:
+        s.mutation.status === 'error' && s.mutation.error
+          ? { key: errorKey(s.mutation.error) }
+          : null,
       hue: firstFreeHue(s.list.map((x) => x.hue)),
       async create(name, hue) {
         const space = await client.spaces.create(name, hue)

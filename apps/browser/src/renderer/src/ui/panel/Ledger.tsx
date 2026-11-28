@@ -109,7 +109,7 @@ function PageRow({ p }: { p: AskLedgerView }) {
       <span className="ledger-what">{t('ask.ledger.page')}</span>
       <span className="ledger-note">{note}</span>
       {opts.button ? (
-        <Button size="sm" variant="line" onClick={p.attach}>
+        <Button size="sm" variant="line" data-testid="attach-begin" onClick={p.attach}>
           {t('ask.ledger.attach')}
         </Button>
       ) : null}

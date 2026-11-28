@@ -13,8 +13,7 @@ import {
 import { Avatar } from '../components/Avatar'
 import { Button, IconButton, LinkButton } from '../components/Button'
 import { Byline } from '../components/Byline'
-import { Choice } from '../components/Field'
-import { Input } from '../components/Field'
+import { Choice, Input } from '../components/Field'
 import { cx } from '../cx'
 import { Icon } from '../icons/Icon'
 
@@ -100,7 +99,9 @@ export function Settings() {
         <p className="setnav-about">
           {page.app ? <span>{t('settings.version', { version: page.app.version })}</span> : null}
           {page.app ? (
-            <span>{t('settings.chromium', { version: page.app.chromiumVersion.split('.')[0] ?? '' })}</span>
+            <span>
+              {t('settings.chromium', { version: page.app.chromiumVersion.split('.')[0] ?? '' })}
+            </span>
           ) : null}
           {page.server ? <span className="mono">{page.server}</span> : null}
         </p>

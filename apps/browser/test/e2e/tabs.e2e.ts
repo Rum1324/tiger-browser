@@ -10,7 +10,7 @@ const url = (path: string) => server.url('127.0.0.1', path)
 beforeAll(async () => {
   server = await startFixtureServer()
   dir = tempDir('tabs')
-  t = await launch({ userDataDir: dir })
+  t = await launch({ userDataDir: dir, ui: 'harness' })
 })
 afterAll(async () => {
   await t?.close()

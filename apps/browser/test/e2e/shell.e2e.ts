@@ -16,7 +16,7 @@ let dir: string
 beforeAll(async () => {
   server = await startFixtureServer()
   dir = tempDir('shell')
-  t = await launch({ userDataDir: dir, env: { TIGER_UI: 'app' } })
+  t = await launch({ userDataDir: dir })
   // First run covers everything until it is completed.
   await t.ui.locator('[data-testid="first-run-skip"]').click({ timeout: 20_000 })
   const s = await t.tabsState()

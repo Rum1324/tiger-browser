@@ -199,7 +199,11 @@ function AttachChips({ pages, onRemove }: { pages: ExtractedPage[]; onRemove(i: 
   return (
     <div className="attach-chips">
       {pages.map((p, i) => (
-        <span className="attach-chip" key={`${p.url}-${p.capturedAt}`}>
+        <span
+          className="attach-chip"
+          key={`${p.url}-${p.capturedAt}`}
+          data-testid="attachment-draft"
+        >
           <Icon name="frame" />
           <b>{p.title}</b>
           <Byline

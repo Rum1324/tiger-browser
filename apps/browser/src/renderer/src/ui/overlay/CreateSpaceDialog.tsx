@@ -29,7 +29,12 @@ export function Swatches({
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const onKey = (e: KeyboardEvent, i: number) => {
-    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+    const step =
+      e.key === 'ArrowRight' || e.key === 'ArrowDown'
+        ? 1
+        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+          ? -1
+          : 0
     if (!step) return
     e.preventDefault()
     const next = (i + step + SPACE_HUES.length) % SPACE_HUES.length
@@ -39,11 +44,11 @@ export function Swatches({
     refs.current[next]?.focus()
   }
   return (
-    <ul className="swatches" role="radiogroup" aria-label={t('spaces.colorLabel')}>
+    <div className="swatches" role="radiogroup" aria-label={t('spaces.colorLabel')}>
       {SPACE_HUES.map((hue, i) => {
         const on = hue === value
         return (
-          <li key={hue}>
+          <span key={hue} className="swatch-cell">
             {/* biome-ignore lint/a11y/useSemanticElements: a radiogroup of drawn swatches with roving focus; native radios cannot draw the chip */}
             <button
               ref={(el) => {
@@ -62,10 +67,10 @@ export function Swatches({
               <span className="swatch-chip">{on ? <Icon name="check" size={14} /> : null}</span>
               <span className="swatch-name">{t(`hue.${hue}`)}</span>
             </button>
-          </li>
+          </span>
         )
       })}
-    </ul>
+    </div>
   )
 }
 
@@ -86,7 +91,15 @@ function miniEdgeSvg(kind: 'none' | 'closed' | 'open' | 'frame') {
   const [x0, y0, x1, y1, r] = [P - o, P - o, P + w + o, P + h + o, R + o]
   const ring =
     kind === 'closed' ? (
-      <rect className="edge-ring" x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx={r} style={{ strokeWidth: RW }} />
+      <rect
+        className="edge-ring"
+        x={x0}
+        y={y0}
+        width={x1 - x0}
+        height={y1 - y0}
+        rx={r}
+        style={{ strokeWidth: RW }}
+      />
     ) : kind === 'open' ? (
       <path
         className="edge-ring"
@@ -118,7 +131,13 @@ function miniEdgeSvg(kind: 'none' | 'closed' | 'open' | 'frame') {
   }
   if (!ring && !frame) return null
   return (
-    <svg className="edge" width={w + 2 * P} height={h + 2 * P} viewBox={`0 0 ${w + 2 * P} ${h + 2 * P}`} aria-hidden="true">
+    <svg
+      className="edge"
+      width={w + 2 * P}
+      height={h + 2 * P}
+      viewBox={`0 0 ${w + 2 * P} ${h + 2 * P}`}
+      aria-hidden="true"
+    >
       {ring}
       {frame}
     </svg>
@@ -206,7 +225,11 @@ export function CreateSpaceDialog() {
           </div>
           <div className="field">
             <FieldLabel>{t('spaces.seal')}</FieldLabel>
-            <span className="input input--seal" aria-label={t('spaces.sealReadOnly')}>
+            <span
+              className="input input--seal"
+              role="img"
+              aria-label={`${t('spaces.sealReadOnly')}：${sealChar(name)}`}
+            >
               {sealChar(name)}
             </span>
           </div>

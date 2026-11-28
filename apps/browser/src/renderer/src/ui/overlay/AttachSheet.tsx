@@ -39,9 +39,14 @@ export function AttachSheet() {
   const company = p.company ?? t('attach.localModel')
   const canConfirm = again ? p.pending.length > 0 : p.phase === 'preview' && !p.full
   return (
-    <Sheet label={t(again ? 'attach.reconfirm.label' : 'attach.confirmBtn')} hue="none">
+    <Sheet
+      label={t(again ? 'attach.reconfirm.label' : 'attach.confirmBtn')}
+      hue="none"
+      testId="attach-sheet"
+    >
       <PagePane
         t={t}
+        mdTestId="attach-preview-markdown"
         title={t(again ? 'attach.reconfirm.title' : 'attach.sheetTitle')}
         page={page}
         meta={page ? pageMeta(t, page, extra) : undefined}

@@ -102,7 +102,12 @@ export function ShareThreadSheet() {
     )
   const readers = p.audience.readers
   return (
-    <Sheet label={t('shareThread.title')} hue={p.space?.hue} className="sheet--thread">
+    <Sheet
+      label={t('shareThread.title')}
+      hue={p.space?.hue}
+      className="sheet--thread"
+      testId="share-thread-dialog"
+    >
       <SheetMain
         title={t('shareThread.heading')}
         sub={
@@ -118,7 +123,6 @@ export function ShareThreadSheet() {
           ) : null
         }
       >
-        {/* biome-ignore lint/a11y/useSemanticElements: the blocks read as one document, not a form */}
         <div className="xchgs" role="document" aria-label={t('shareThread.blocks')}>
           {!d ? <p className="xchgs-loading">{t('shareThread.loading')}</p> : null}
           {blocks.map((b) => {
@@ -133,6 +137,10 @@ export function ShareThreadSheet() {
             return (
               <section
                 key={b.question.id}
+                data-testid="share-thread-question"
+                data-message-id={b.question.id}
+                data-attached={b.attached}
+                data-decision={b.decision ?? 'none'}
                 className={[
                   'xchg',
                   b.attached ? 'xchg--attached' : '',

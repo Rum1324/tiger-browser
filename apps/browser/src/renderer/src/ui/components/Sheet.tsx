@@ -10,6 +10,7 @@ export interface SheetProps {
   hue?: SpaceHue | 'none'
   /** `sheet--thread` for the thread sheet. */
   className?: string
+  testId?: string
   children: ReactNode
 }
 
@@ -17,11 +18,17 @@ export interface SheetProps {
  * `.sheet` (DESIGN.md 2.6, 5.5): the one door content leaves through. min(980, 100% − 48) wide,
  * 560 to 748 high, radius 14, two columns: `SheetMain` and `SheetSide`. Traps Tab.
  */
-export function Sheet({ label, hue, className, children }: SheetProps) {
+export function Sheet({ label, hue, className, testId, children }: SheetProps) {
   const ref = useRef<HTMLElement>(null)
   useFocusTrap(ref)
   return (
-    <section ref={ref} className={cx('sheet', className)} aria-label={label} data-space={hue}>
+    <section
+      ref={ref}
+      className={cx('sheet', className)}
+      aria-label={label}
+      data-space={hue}
+      data-testid={testId}
+    >
       {children}
     </section>
   )

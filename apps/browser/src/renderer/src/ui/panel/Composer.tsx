@@ -72,6 +72,7 @@ export function Composer({
         <textarea
           ref={inputRef}
           className="composer-input"
+          data-testid="question"
           value={value}
           rows={1}
           placeholder={placeholder}
@@ -90,6 +91,7 @@ export function Composer({
               aria-expanded={!!model.open}
               aria-label={t('models.menuLabel')}
               data-overlay-anchor="model"
+              data-testid="model-button"
               onClick={model.onOpen}
             >
               {model.label}
@@ -102,6 +104,7 @@ export function Composer({
               variant="line"
               className="send"
               icon="stop"
+              data-testid="stop"
               disabled={!canStop}
               onClick={onStop}
             >
@@ -111,6 +114,7 @@ export function Composer({
             <button
               type="button"
               className="btn btn--sm btn--ink send"
+              data-testid="ask"
               disabled={!armed}
               onClick={onSend}
             >

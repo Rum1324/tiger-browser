@@ -61,6 +61,7 @@ export function PagePane({
   reading,
   error,
   onRetry,
+  mdTestId,
 }: {
   t: Translate
   title: string
@@ -71,11 +72,18 @@ export function PagePane({
   reading: boolean
   error: string | null
   onRetry?(): void
+  mdTestId?: string
 }) {
   if (page)
     return (
       <SheetMain title={title} sub={meta ?? pageMeta(t, page)}>
-        <MdBox markdown={page.markdown} label={t('sheet.md')} marks={marks} wasLabel={wasLabel} />
+        <MdBox
+          markdown={page.markdown}
+          label={t('sheet.md')}
+          marks={marks}
+          wasLabel={wasLabel}
+          testId={mdTestId}
+        />
         <p className="omit">
           <Icon name="eyeOff" size={14} />
           <span>{t(omitKey(page.sourceType))}</span>

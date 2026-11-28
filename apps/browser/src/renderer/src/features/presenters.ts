@@ -226,7 +226,7 @@ export async function presentCreateSpace(s: AppServices): Promise<string | null>
 /** 「名前・印・色を変える…」: the same dialog filled with the current Space (owners only). */
 export async function presentEditSpace(s: AppServices): Promise<boolean> {
   const space = s.client.spaces.current()
-  if (!space || space.myRole !== 'owner') return false
+  if (space?.myRole !== 'owner') return false
   let saved = false
   const base = { mode: 'edit' as const, name: space.name, hue: space.hue }
   const handle = s.overlay.open(
@@ -240,7 +240,9 @@ export async function presentEditSpace(s: AppServices): Promise<boolean> {
         const patch: { name?: string; hue?: SpaceHue } = {}
         if (e.name !== space.name) patch.name = e.name
         if (e.hue !== space.hue) patch.hue = e.hue
-        const done = Object.keys(patch).length ? await s.client.spaces.update(space.id, patch) : space
+        const done = Object.keys(patch).length
+          ? await s.client.spaces.update(space.id, patch)
+          : space
         if (done) {
           saved = true
           handle.close('closed')
@@ -259,23 +261,18 @@ export async function presentEditSpace(s: AppServices): Promise<boolean> {
 export async function presentJoinInvite(s: AppServices): Promise<boolean> {
   let taken = false
   const placement = stageModal()
-  const handle = s.overlay.open(
-    'join-invite',
-    { error: null },
-    placement,
-    {
-      onEvent(e) {
-        if (e.type === 'cancel') return handle.close('closed')
-        if (!parseInviteToken(e.link)) {
-          handle.update({ error: { key: 'invite.unreadable' } })
-          return
-        }
-        taken = true
-        handle.close('closed')
-        void s.client.spaces.previewInvite(e.link)
-      },
+  const handle = s.overlay.open('join-invite', { error: null }, placement, {
+    onEvent(e) {
+      if (e.type === 'cancel') return handle.close('closed')
+      if (!parseInviteToken(e.link)) {
+        handle.update({ error: { key: 'invite.unreadable' } })
+        return
+      }
+      taken = true
+      handle.close('closed')
+      void s.client.spaces.previewInvite(e.link)
     },
-  )
+  })
   await handle.outcome
   return taken
 }
@@ -527,8 +524,7 @@ export function inviteProps(s: AppServices, acceptTried: boolean): InviteSheetPr
   const st = s.client.spaces.store.getState()
   const pending = st.pendingInvite
   const previewError = pending?.previewLoad.status === 'error' ? pending.previewLoad.error : null
-  const acceptError =
-    acceptTried && st.mutation.status === 'error' ? st.mutation.error : null
+  const acceptError = acceptTried && st.mutation.status === 'error' ? st.mutation.error : null
   const err = previewError ?? acceptError
   return {
     token: pending?.token ?? '',

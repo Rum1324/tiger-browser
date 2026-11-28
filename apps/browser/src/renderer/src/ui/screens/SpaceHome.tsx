@@ -15,8 +15,7 @@ import {
 } from '../../features/space-home'
 import { type MessageView, useSpaceThread } from '../../features/threads'
 import { formatDay, formatTime, formatWhen, hostOf } from '../../lib/format'
-import { Avatar } from '../components/Avatar'
-import { Button, IconButton, Tag } from '../components/Button'
+import { Button, IconButton } from '../components/Button'
 import { Byline } from '../components/Byline'
 import { Seal, sealChar } from '../components/Seal'
 import { Icon, type IconName } from '../icons/Icon'
@@ -60,22 +59,20 @@ function HomeHead({ home }: { home: SpaceHomeView }) {
   const space = home.space
   if (!space) return null
   return (
-    <>
-      <header className="home-head">
-        <Seal size={40} hue={space.hue} char={sealChar(space.name)} />
-        <div className="home-id">
-          <h1>{space.name}</h1>
-          {home.readers.length ? (
-            <p className="home-sub">{t('home.readers', { names: home.readers.join('、') })}</p>
-          ) : null}
-        </div>
-        {home.view === 'members' ? null : (
-          <Button icon="invite" onClick={home.invite}>
-            {t('home.invite')}
-          </Button>
-        )}
-      </header>
-    </>
+    <header className="home-head">
+      <Seal size={40} hue={space.hue} char={sealChar(space.name)} />
+      <div className="home-id">
+        <h1>{space.name}</h1>
+        {home.readers.length ? (
+          <p className="home-sub">{t('home.readers', { names: home.readers.join('、') })}</p>
+        ) : null}
+      </div>
+      {home.view === 'members' ? null : (
+        <Button icon="invite" onClick={home.invite}>
+          {t('home.invite')}
+        </Button>
+      )}
+    </header>
   )
 }
 
@@ -116,6 +113,7 @@ function ViewTabs({ home }: { home: SpaceHomeView }) {
           aria-selected={x.view === home.view}
           tabIndex={x.view === home.view ? 0 : -1}
           className={x.view === home.view ? 'viewtab is-on' : 'viewtab'}
+          data-testid={`home-tab-${x.view}`}
           onClick={() => home.setView(x.view)}
         >
           {x.label}
@@ -501,7 +499,7 @@ function HomeThread({ home }: { home: SpaceHomeView }) {
         value={composer.text}
         onChange={composer.setText}
         placeholder={t(composer.control.placeholder.key, composer.control.placeholder.vars)}
-        disabled={!home.thread}
+        disabled={composer.control.disabled}
         model={
           composer.modelLabel
             ? { label: composer.modelLabel, open: composer.modelOpen, onOpen: composer.openModels }

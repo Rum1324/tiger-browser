@@ -78,8 +78,5 @@ export async function presentMemberRemove(s: AppServices, member: SpaceMember): 
 /** The member presenters bound to the current services, for components. */
 export function useMemberActions() {
   const s = useServices()
-  return useMemo(
-    () => ({ remove: (m: SpaceMember) => presentMemberRemove(s, m) }),
-    [s],
-  )
+  return useMemo(() => ({ remove: (m: SpaceMember) => presentMemberRemove(s, m) }), [s])
 }

@@ -25,7 +25,7 @@ let overlay: Page
 beforeAll(async () => {
   server = await startFixtureServer()
   dir = tempDir('review')
-  t = await launch({ userDataDir: dir, env: { TIGER_UI: 'app' } })
+  t = await launch({ userDataDir: dir })
   await t.ui.locator('[data-testid="first-run-skip"]').click({ timeout: 20_000 })
   const s = await t.tabsState()
   const id = s.activeTabId as string
@@ -120,8 +120,19 @@ describe('overlay rules', () => {
   })
 })
 
+/**
+ * Signed out (this suite has no server), an opened invite goes to sign-in first, which says that
+ * the invite opens after it (DESIGN.md 11.8); nothing is joined. 「サインインせずに使う」 returns to the page.
+ */
+async function expectSignInForInvite() {
+  await t.ui.locator('[data-testid="sign-in-invite"]').waitFor({ timeout: 10_000 })
+  expect(await t.ui.locator('[data-testid="surface-sign-in"]').count()).toBe(1)
+  await t.ui.locator('[data-testid="first-run-skip"]').click()
+  await t.ui.locator('[data-testid="surface-sign-in"]').waitFor({ state: 'detached' })
+}
+
 describe('tiger://invite/<token>', () => {
-  it('a second launch with the link opens the accept dialog in the running app', async () => {
+  it('a second launch with the link reaches the running app (signed out: sign-in first)', async () => {
     const second = spawn(ELECTRON, [APP_DIR, '--no-sandbox', `tiger://invite/${TOKEN}`], {
       cwd: APP_DIR,
       env: {
@@ -136,25 +147,19 @@ describe('tiger://invite/<token>', () => {
     // The second process finds the first holding the lock, hands over its arguments and quits.
     const code = await new Promise<number | null>((resolve) => second.on('exit', resolve))
     expect(code).toBe(0)
-    const dialog = overlay.locator('[data-surface-name="invite"]')
-    await dialog.waitFor({ timeout: 10_000 })
-    await waitFor(async () => (await overlayState())?.visible, 5_000, 'overlay raised')
+    await expectSignInForInvite()
     // Only one window: the link went to the running one.
     expect(t.uiPages()).toHaveLength(1)
-    await overlay.keyboard.press('Escape')
-    await waitFor(async () => (await overlayState())?.visible === false, 5_000, 'dialog closed')
   })
 
-  it('a page navigating to the link only opens the same dialog; the tab stays', async () => {
+  it('a page navigating to the link only offers the invite; the tab stays', async () => {
     const page = await t.tabPage((u) => u.endsWith('/clicks'))
     await page.evaluate((token) => {
       location.href = `tiger://invite/${token}`
     }, `${TOKEN}-page`)
-    await overlay.locator('[data-surface-name="invite"]').waitFor({ timeout: 10_000 })
+    await t.ui.locator('[data-testid="sign-in-invite"]').waitFor({ timeout: 10_000 })
     const s = await t.tabsState()
     expect(s.tabs.find((x) => x.id === s.activeTabId)?.url).toBe(server.url('127.0.0.1', '/clicks'))
-    // Nothing was joined: the dialog waits for the member, and Escape puts the offer aside.
-    await overlay.keyboard.press('Escape')
-    await waitFor(async () => (await overlayState())?.visible === false, 5_000, 'dialog closed')
+    await expectSignInForInvite()
   })
 })

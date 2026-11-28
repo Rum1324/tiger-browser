@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { useServices, useT } from '../../app/context'
 import { useSurface } from '../../app/surface'
 import type { SidebarTab, SidebarView } from '../../features/sidebar'
-import { useTabs } from '../../features/tabs'
+import { useOpenTab, useTabs } from '../../features/tabs'
 import { IconButton } from '../components/Button'
 import { Favicon } from '../components/Favicon'
 import { Seal, sealChar } from '../components/Seal'
@@ -30,6 +30,7 @@ export function Rail({ view }: { view: SidebarView }) {
   const { layout } = useServices()
   const { toggle, go } = useSurface()
   const tabs = useTabs()
+  const openTab = useOpenTab()
   const height = useSyncExternalStore(subscribeHeight, windowHeight, () => 900)
   const all = [...view.pins, ...view.tabs]
   const max = railRows(height)
@@ -77,7 +78,7 @@ export function Rail({ view }: { view: SidebarView }) {
                 title={tabTitle(r.tab, t)}
                 aria-label={tabTitle(r.tab, t)}
                 aria-current={r.active ? 'page' : undefined}
-                onClick={() => tabs.activate(r.tab.id)}
+                onClick={() => openTab(r.tab.id)}
               >
                 <Favicon src={r.tab.faviconUrl} glyph={r.tab.loadError ? 'warn' : 'globe'} />
                 <RailMark row={r} />

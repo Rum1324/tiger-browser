@@ -71,7 +71,9 @@ export function SignIn() {
         {booting ? null : (
           <>
             <p className="setup-lede">{t('signIn.note')}</p>
-            {s.invitePending ? <p className="setup-invite">{t('invite.afterSignIn')}</p> : null}
+            {s.invitePending ? <p className="setup-invite" data-testid="sign-in-invite">
+                {t('invite.afterSignIn')}
+              </p> : null}
             <div className="setup-go setup-go--stack">
               {waiting ? (
                 <div className="setup-wait" role="status">
@@ -180,7 +182,11 @@ export function FirstRun() {
         <div className="field field--row">
           <div>
             <FieldLabel>{t('spaces.seal')}</FieldLabel>
-            <span className="input input--seal" aria-label={t('spaces.sealReadOnly')}>
+            <span
+              className="input input--seal"
+              role="img"
+              aria-label={`${t('spaces.sealReadOnly')}：${sealChar(name)}`}
+            >
               {sealChar(name)}
             </span>
           </div>

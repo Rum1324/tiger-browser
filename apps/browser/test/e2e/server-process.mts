@@ -138,9 +138,32 @@ proxy.on('upgrade', (req: IncomingMessage, socket: Socket, head: Buffer) => {
 
 await new Promise<void>((resolve) => proxy.listen(0, '127.0.0.1', resolve))
 const port = (proxy.address() as AddressInfo).port
+/**
+ * With TIGER_E2E_GOOGLE_AUD set, Google sign-in is accepted from the fake Google of the test (its ID
+ * tokens carry that audience; their signature is fake, so the claims are only decoded). The name is
+ * TIGER_E2E_GOOGLE_NAME. Without it, the test server's own fake verifier applies.
+ */
+const googleAud = process.env.TIGER_E2E_GOOGLE_AUD
+const verifyGoogleIdToken = googleAud
+  ? async (idToken: string) => {
+      const claims = JSON.parse(
+        Buffer.from(idToken.split('.')[1] ?? '', 'base64url').toString('utf8'),
+      ) as { aud?: string; sub?: string; email?: string; email_verified?: boolean }
+      if (claims.aud !== googleAud || !claims.sub || !claims.email) throw new Error('bad token')
+      return {
+        sub: claims.sub,
+        email: claims.email,
+        emailVerified: claims.email_verified === true,
+        name: process.env.TIGER_E2E_GOOGLE_NAME ?? null,
+        picture: null,
+      }
+    }
+  : undefined
+
 const server = await startTestServer({
   mock: { chunkDelayMs: 25, chunkSize: 5 },
   env: { PUBLIC_URL: `http://127.0.0.1:${port}` },
+  ...(verifyGoogleIdToken ? { verifyGoogleIdToken } : {}),
 })
 target = new URL(server.url)
 process.stdout.write(

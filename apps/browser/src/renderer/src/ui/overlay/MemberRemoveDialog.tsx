@@ -23,7 +23,11 @@ export function MemberRemoveDialog() {
       testId="member-remove-dialog"
       hue={p.space.hue}
       lead={<Seal size={40} hue={p.space.hue} char={sealChar(p.space.name)} />}
-      title={self ? t('members.leaveTitle', { space: p.space.name }) : t('members.removeTitle', { name: who })}
+      title={
+        self
+          ? t('members.leaveTitle', { space: p.space.name })
+          : t('members.removeTitle', { name: who })
+      }
       byline={<span className="byline">{p.space.name}</span>}
       error={p.error ? t(p.error.key, p.error.vars) : null}
       footer={

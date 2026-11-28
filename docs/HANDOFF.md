@@ -170,4 +170,16 @@ Recorded by Claude Code from the founder's answers. **[decided]** unless marked 
 - **Orb:** the control at the top left is a voice interface to the main agent that spans all Spaces.
   Agents form a tree: one across all Spaces, one per Space, sub-agents per job. **[proposed]** scope and
   timing: after the dogfood must-haves.
+- **Tabs follow the Stage Manager model** (founder, same day). The side list holds tab groups by name
+  only, most recently used first; it never lists the tabs inside a group. Exactly one group is open at
+  a time. The open group's tabs are a conventional horizontal strip. Switching group swaps the whole
+  stage. This replaces the vertical tab list of `design/final/`.
+- **One object, four faces [proposed by Claude Code, proceeding under the working rule]:** a topic is
+  the tab group, the shared document, and the conversations that feed it. A group starts local and
+  private; it becomes a topic the Space can see only by an explicit act of its member. Each member's
+  tabs inside a topic stay on that member's machine.
+- **`/btw` and private context [proposed, proceeding]:** a block of the shared document answers from
+  what was pushed with it: its text, its sources, and a short backing note the pushing member approved
+  in the same preview. It never reads the author's private conversation. Asking the author in person is
+  a later step that goes through the author's approval.
 

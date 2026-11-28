@@ -2,9 +2,9 @@ import { PROVIDER_COMPANY } from '@tiger/client'
 import type { ModelInfo } from '@tiger/shared'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useServices } from '../app/context'
+import type { AppServices } from '../app/services'
 import type { Notice } from '../i18n'
 import { useStore } from '../lib/store'
-import type { AppServices } from '../app/services'
 import { useComposerSeed } from './composer-seed'
 import { isDown } from './connection'
 import { presentModelPicker } from './presenters'
@@ -67,22 +67,22 @@ export function sendControl(i: SendInput): SendControl {
   const placeholder: Notice = i.offline
     ? { key: 'ask.offlinePlaceholder' }
     : i.streaming
-    ? { key: 'ask.streamingPlaceholder' }
-    : i.budgetExceeded
-      ? { key: 'ask.budgetPlaceholder' }
-      : i.mode === 'ask'
-        ? { key: 'ask.placeholder' }
-        : { key: 'home.threadPlaceholder' }
+      ? { key: 'ask.streamingPlaceholder' }
+      : i.budgetExceeded
+        ? { key: 'ask.budgetPlaceholder' }
+        : i.mode === 'ask'
+          ? { key: 'ask.placeholder' }
+          : { key: 'home.threadPlaceholder' }
   const modelOk = !!i.model?.available
   const note: Notice | null = i.offline
     ? null
     : i.sendFailed
       ? { key: 'error.send_failed' }
       : toModel && i.unconfirmed > 0
-      ? { key: 'ask.unconfirmedNote' }
-      : toModel && !modelOk && !i.budgetExceeded && i.text.trim()
-        ? { key: 'ask.noModel' }
-        : null
+        ? { key: 'ask.unconfirmedNote' }
+        : toModel && !modelOk && !i.budgetExceeded && i.text.trim()
+          ? { key: 'ask.noModel' }
+          : null
   const blocked = !!i.offline || (toModel && (i.budgetExceeded || !modelOk || i.unconfirmed > 0))
   return {
     label,
@@ -224,12 +224,26 @@ export function useSpaceComposer(threadId: string | null): ComposerView {
     const sent = text
     setText('')
     setSendFailed(false)
-    const ok = await thread.post(sent, control.toModel)
+    let ok: boolean
+    if (threadId) ok = await thread.post(sent, control.toModel)
+    else {
+      // A Space with no thread yet: the first message starts one, and Space home shows it.
+      const created = await services.client.threads.createSpaceThread()
+      if (created) {
+        const route = services.router.store.getState().route
+        if (route.name === 'space-home') services.router.replace({ ...route, threadId: created.id })
+      }
+      ok =
+        !!created &&
+        (await services.client.threads.post(created.id, sent.trim(), {
+          askAi: control.toModel,
+        })) !== null
+    }
     if (!ok) {
       setText((now) => (now ? now : sent))
       setSendFailed(lostSend(services))
     }
-  }, [control, text, thread, services])
+  }, [control, text, thread, threadId, services])
   return useMemo(
     () => ({
       text,

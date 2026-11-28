@@ -122,7 +122,9 @@ export function ModelMenu() {
       {forDefault ? null : (
         <footer className="model-foot">
           <span>{t('models.nextOnly')}</span>
-          <LinkButton onClick={() => api.resolve('default')}>{t('models.changeDefault')}</LinkButton>
+          <LinkButton onClick={() => api.resolve('default')}>
+            {t('models.changeDefault')}
+          </LinkButton>
         </footer>
       )}
     </div>

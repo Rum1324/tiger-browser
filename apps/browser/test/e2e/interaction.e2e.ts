@@ -15,7 +15,7 @@ const url = (path: string) => server.url('127.0.0.1', path)
 beforeAll(async () => {
   server = await startFixtureServer()
   dir = tempDir('interact')
-  t = await launch({ userDataDir: dir })
+  t = await launch({ userDataDir: dir, ui: 'harness' })
   // Collect every engine event the UI receives, for the assertions below.
   await t.ui.evaluate(() => {
     const w = window as unknown as { __events: { name: string; payload: unknown }[] }

@@ -165,6 +165,7 @@ export interface AnswerProps {
   /** Still streaming: a still caret after the last character (no blink: DESIGN.md 6.5). */
   caret?: boolean
   className?: string
+  testId?: string
 }
 
 /**
@@ -178,18 +179,19 @@ export function AnswerBody({
   onCite,
   caret,
   className,
+  testId,
 }: AnswerProps & { t: Translate }) {
   const blocks = parseAnswer(text)
   const ctx: Ctx = { t, citations, onCite }
   const mark = caret ? <span className="caret" aria-hidden="true" /> : null
   if (!blocks.length)
     return caret ? (
-      <Voice className={className}>
+      <Voice className={className} testId={testId}>
         <p>{mark}</p>
       </Voice>
     ) : null
   return (
-    <Voice className={className}>
+    <Voice className={className} testId={testId}>
       {blocks.map((b, i) => renderBlock(b, ctx, i, i === blocks.length - 1 ? mark : null))}
     </Voice>
   )

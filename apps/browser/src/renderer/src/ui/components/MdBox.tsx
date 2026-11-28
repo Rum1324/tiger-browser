@@ -20,14 +20,20 @@ export const MD_WINDOW = 200
  * Long texts are drawn in windows of 200 lines that the browser lays out only when they scroll into
  * view (`content-visibility`), so a 600,000-character page stays responsive. Text can be selected.
  */
-export function MdBox({ markdown, label, marks, wasLabel }: MdBoxProps) {
+export function MdBox({
+  markdown,
+  label,
+  marks,
+  wasLabel,
+  testId,
+}: MdBoxProps & { testId?: string }) {
   const lines = useMemo(() => markdown.split('\n'), [markdown])
   const byLine = useMemo(() => new Map((marks ?? []).map((m) => [m.line, m])), [marks])
   const windows: string[][] = []
   for (let i = 0; i < lines.length; i += MD_WINDOW) windows.push(lines.slice(i, i + MD_WINDOW))
   return (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: the box scrolls; the keyboard must reach it
-    <div className="md" role="document" aria-label={label} tabIndex={0}>
+    <div className="md" role="document" aria-label={label} tabIndex={0} data-testid={testId}>
       {windows.map((win, w) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: windows are positional

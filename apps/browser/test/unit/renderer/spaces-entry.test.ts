@@ -4,7 +4,11 @@ import { resolveSurface } from '../../../src/renderer/src/app/router'
 import { sendControl } from '../../../src/renderer/src/features/composer'
 import { createConnectionModel } from '../../../src/renderer/src/features/connection'
 import { firstFreeHue, SPACE_HUES } from '../../../src/renderer/src/features/hues'
-import { isEmail, memberAction, presentMemberRemove } from '../../../src/renderer/src/features/members'
+import {
+  isEmail,
+  memberAction,
+  presentMemberRemove,
+} from '../../../src/renderer/src/features/members'
 import {
   parseSpaceMenuChoice,
   presentEditSpace,
@@ -87,6 +91,7 @@ describe('pure rules of Spaces, people, settings and entry', () => {
         id: 'm',
         label: 'M',
         tier: 'balanced' as const,
+        contextWindow: 200000,
         available: true,
       },
       streaming: false,
@@ -125,6 +130,21 @@ describe('pure rules of Spaces, people, settings and entry', () => {
   })
 })
 
+describe('the English dictionary', () => {
+  it('has no Japanese text (except the name of the language) and splits like the Japanese', async () => {
+    const { en, ja } = await import('../../../src/renderer/src/i18n')
+    const jp = /[\u3040-\u30ff\u4e00-\u9fff]/
+    for (const [k, v] of Object.entries(en))
+      if (k !== 'language.ja') expect([k, jp.test(v)]).toEqual([k, false])
+    // Two-part strings (bold／note) keep their parts in both languages.
+    for (const [k, v] of Object.entries(ja))
+      expect([k, v.split('／').length]).toEqual([
+        k,
+        (en as Record<string, string>)[k]?.split('／').length,
+      ])
+  })
+})
+
 describe('the Space menu and its dialogs', () => {
   let w: World
   afterEach(() => w?.dispose())
@@ -137,7 +157,9 @@ describe('the Space menu and its dialogs', () => {
     expect(spaces[0]?.section).toBe('スペース')
     expect(spaces[0]?.detail).toMatch(/^メンバー\d+人・共有\d+件・(オーナー|メンバー)$/)
     const ids = items.map((i) => i.id)
-    expect(ids).toEqual(expect.arrayContaining(['home', 'members', 'create', 'join', 'private-window']))
+    expect(ids).toEqual(
+      expect.arrayContaining(['home', 'members', 'create', 'join', 'private-window']),
+    )
     const owner = w.client.spaces.current()?.myRole === 'owner'
     expect(ids.includes('edit')).toBe(owner)
     expect(items.find((i) => i.id === 'home')?.keys).toEqual(['shift', 'cmd', 'H'])
