@@ -19,7 +19,9 @@
     "rig:compare": "tsx test/rig/compare.mts",
     "test:rig": "vitest run -c vitest.rig.config.ts",
     "tokens:sync": "node -e \"require('node:fs').copyFileSync('../../design/final/tokens.css','src/renderer/src/theme/tokens.css')\" && biome format --write src/renderer/src/theme/tokens.css",
-    "icons:sync": "node src/renderer/scripts/sync-icons.mjs && biome format --write src/renderer/src/ui/icons/icon-data.ts"
+    "icons:sync": "node src/renderer/scripts/sync-icons.mjs && biome format --write src/renderer/src/ui/icons/icon-data.ts",
+    "rig:crop": "RIG_SCALE=2 tsx test/rig/crop.mts",
+    "rig:probe": "tsx test/rig/probe.mts"
   },
   "devDependencies": {
     "@fontsource/geist-mono": "5.3.0",

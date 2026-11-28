@@ -8,8 +8,9 @@ import type {
 import type { PaletteChoice } from '../app/commands'
 import type { AttachSheetEvent, AttachView } from '../features/attach'
 import type { PaletteProps } from '../features/palette'
-import type { ShareSheetEvent, ShareView } from '../features/share'
+import type { ShareSheetEvent, ShareSheetProps } from '../features/share'
 import type { ShareThreadEvent, ShareThreadView } from '../features/share-thread'
+import type { UnshareEvent, UnshareProps } from '../features/unshare'
 import type { Notice } from '../i18n'
 
 /**
@@ -55,7 +56,7 @@ export interface OverlaySurfaceMap {
   palette: { props: PaletteProps; result: PaletteChoice; event: never }
   menu: { props: { items: MenuItemSpec[] }; result: string; event: never }
   confirm: { props: ConfirmProps; result: true; event: never }
-  share: { props: ShareView; result: never; event: ShareSheetEvent }
+  share: { props: ShareSheetProps; result: never; event: ShareSheetEvent }
   attach: { props: AttachView; result: never; event: AttachSheetEvent }
   'share-thread': { props: ShareThreadView; result: never; event: ShareThreadEvent }
   permission: {
@@ -82,6 +83,8 @@ export interface OverlaySurfaceMap {
     result: 'show-list'
     event: never
   }
+  /** Unshare an item (11): what disappears, what remains; stays open while the request runs. */
+  unshare: { props: UnshareProps; result: never; event: UnshareEvent }
   /** The engine-only surfaces read the engine from the overlay view's own bridge. */
   downloads: { props: Record<string, never>; result: never; event: never }
   find: { props: { tabId: string }; result: never; event: never }
@@ -104,6 +107,7 @@ export const OVERLAY_SURFACES: readonly OverlaySurfaceName[] = [
   'invite',
   'create-space',
   'blocked-reason',
+  'unshare',
   'downloads',
   'find',
 ]

@@ -11,6 +11,8 @@ import {
   readEnvelope,
 } from '../../../src/renderer/src/overlay/protocol'
 
+const NO_AUDIENCE = { audience: { spaces: [], readers: null, companies: [] }, previous: null }
+
 const tick = () => new Promise((r) => setTimeout(r, 0))
 
 function setup(opts: { shownTimeoutMs?: number } = {}) {
@@ -139,16 +141,16 @@ describe('overlay protocol', () => {
     const events: unknown[] = []
     const second = host.open(
       'share',
-      { phase: 'extracting', space: null },
+      { phase: 'extracting', space: null, ...NO_AUDIENCE },
       { mode: 'modal' },
       { onEvent: (e) => events.push(e) },
     )
     expect(await first.outcome).toEqual({ status: 'dismissed', reason: 'replaced' })
     await tick()
     expect(guest.store.getState().current?.id).toBe('s2')
-    second.update({ phase: 'idle' })
+    second.update({ phase: 'idle', ...NO_AUDIENCE })
     await tick()
-    expect(guest.store.getState().current?.props).toEqual({ phase: 'idle' })
+    expect(guest.store.getState().current?.props).toEqual({ phase: 'idle', ...NO_AUDIENCE })
     guest.emit('s2', { type: 'confirm' })
     guest.emit('s1', { type: 'confirm' })
     await tick()

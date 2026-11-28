@@ -6,6 +6,7 @@ import type { AppServices } from '../app/services'
 import { type Translate, translator } from '../i18n'
 import { popoverAt } from '../overlay/anchors'
 import type { MenuItemSpec } from '../overlay/surfaces'
+import { bindAttachReconfirm } from './attach'
 import { canRemember } from './permissions'
 
 /**
@@ -289,7 +290,11 @@ export function bindInviteOffer(s: AppServices): () => void {
 
 /** Bind the engine-driven prompts for the life of the services. */
 export function bindAutoSurfaces(s: AppServices): () => void {
-  const offs = [bindPermissionPrompts(s), bindInviteOffer(s)]
+  const offs = [
+    bindPermissionPrompts(s),
+    bindInviteOffer(s),
+    bindAttachReconfirm(s.client, s.overlay),
+  ]
   return () => {
     for (const off of offs) off()
   }

@@ -5,6 +5,7 @@ import type { Route } from '../app/router'
 import type { AppServices } from '../app/services'
 import type { FakeEngine, FakeTabSpec } from '../testing/fake-engine'
 import type { FixtureServer } from '../testing/fixture-server'
+import { pitchMarkdown } from '../testing/design-world'
 import { type FixtureWorld, uid } from '../testing/fixtures'
 
 /**
@@ -24,7 +25,8 @@ export interface RigContext {
 
 export interface RigScreen {
   name: string
-  kind: 'app' | 'harness'
+  /** `gallery`: the base components in their states (rig/Gallery.tsx), no app around them. */
+  kind: 'app' | 'harness' | 'gallery'
   description: string
   tabs?: FakeTabSpec[]
   privateWindow?: boolean
@@ -63,6 +65,11 @@ const BROWSING: FakeTabSpec[] = [
 const activate = (key: string): FakeTabSpec[] =>
   BROWSING.map((t) => ({ ...t, active: t.page === key }))
 
+// 03, 03c, 10c (prototype FUND_NAV): the pitch tab navigated to the dilution grid.
+const FUND_NAV: FakeTabSpec[] = BROWSING.map((t) =>
+  t.page === 'pitch' ? { page: 'dilution', active: true } : { ...t, active: false },
+)
+
 const waitUntil = async (check: () => boolean, timeoutMs = 3000) => {
   const end = Date.now() + timeoutMs
   while (!check()) {
@@ -72,6 +79,11 @@ const waitUntil = async (check: () => boolean, timeoutMs = 3000) => {
 }
 
 export const RIG_SCREENS: RigScreen[] = [
+  {
+    name: 'ui/components',
+    kind: 'gallery',
+    description: 'The base components in their states, on the amber frame.',
+  },
   // ── The developer harness (proves the rig before the designed screens exist) ──
   {
     name: 'harness/signed-out',
@@ -265,15 +277,50 @@ const settleAnswer = (
   )
 }
 
+/** The pitch deck after the two edits the Space's 第2版 does not have (10a, 03b, 09, 09b). */
+const editPitch = (w: FixtureWorld) => {
+  const p = w.pages.pitch
+  if (p) w.pages.pitch = { ...p, markdown: pitchMarkdown(true) }
+}
+
 // Forty tabs (prototype screens.js MANY): the pinned row and 34 tabs, #fundraising active.
 const MANY_TABS: FakeTabSpec[] = [
   ...PINS,
   ...[
-    'pitch', 'pdf', 'notion', 'dilution', 'slack', 'mizunara', 'news', 'jkiss', 'gmail', 'bank',
-    'kpi', 'compete', 'mhlwpdf', 'hireplan', 'investors', 'plan', 'schedule', 'mhlw', 'search1',
-    'demo', 'termsheet', 'https://accounts.google.com/v3/signin/identifier',
-    'https://my.1password.com/vaults/all', 'http://localhost:5173/admin', 'pr', 'spec', 'faq',
-    'interviews', 'https://www.e-tax.nta.go.jp/', 'capnote', 'search2', 'cal12', 'invoice', 'design',
+    'pitch',
+    'pdf',
+    'notion',
+    'dilution',
+    'slack',
+    'mizunara',
+    'news',
+    'jkiss',
+    'gmail',
+    'bank',
+    'kpi',
+    'compete',
+    'mhlwpdf',
+    'hireplan',
+    'investors',
+    'plan',
+    'schedule',
+    'mhlw',
+    'search1',
+    'demo',
+    'termsheet',
+    'https://accounts.google.com/v3/signin/identifier',
+    'https://my.1password.com/vaults/all',
+    'http://localhost:5173/admin',
+    'pr',
+    'spec',
+    'faq',
+    'interviews',
+    'https://www.e-tax.nta.go.jp/',
+    'capnote',
+    'search2',
+    'cal12',
+    'invoice',
+    'design',
   ].map((page) => ({ page, active: page === 'slack', pinned: false })),
 ]
 
@@ -358,8 +405,8 @@ export const DESIGN_SCREENS: RigScreen[] = [
   browse,
   askPanel,
   shot('03-share-preview', {
-    description: 'First share of a page: the preview in the sheet.',
-    tabs: activate('news'),
+    description: 'First share of the dilution grid: the preview in the sheet.',
+    tabs: FUND_NAV,
     setup: async (ctx) => {
       svc(ctx).shortcuts.dispatch('share-tab')
       await overlayShown(ctx, 'share')
@@ -367,18 +414,21 @@ export const DESIGN_SCREENS: RigScreen[] = [
     },
   }),
   shot('03b-share-update', {
-    description: 'A new version of a changed page: the preview with the changed lines.',
-    tabs: activate('notion'),
+    description: 'A new version of the edited pitch deck: the preview with the changed lines.',
+    tabs: activate('pitch'),
+    edit: editPitch,
     setup: async (ctx) => {
       await svc(ctx).pageShare.checkStale(activeTab(ctx))
       svc(ctx).shortcuts.dispatch('share-tab')
       await overlayShown(ctx, 'share')
       await waitUntil(() => ctx.client.share.store.getState().phase === 'preview')
+      // The version text arrives after the preview: wait for the changed-line marks.
+      await waitUntil(() => !!document.querySelector('.md-line--diff'))
     },
   }),
   shot('03c-crossing', {
     description: 'The moment after the server answered a share (motion frozen as its end state).',
-    tabs: activate('news'),
+    tabs: FUND_NAV,
     setup: async (ctx) => {
       await ctx.client.share.begin(
         activeTab(ctx),
@@ -389,7 +439,7 @@ export const DESIGN_SCREENS: RigScreen[] = [
   }),
   shot('03c-shared', {
     description: 'Just shared: closed ring, the item first on the shelf, undo in the capsule.',
-    tabs: activate('news'),
+    tabs: FUND_NAV,
     setup: async (ctx) => {
       await ctx.client.share.begin(
         activeTab(ctx),
@@ -427,22 +477,31 @@ export const DESIGN_SCREENS: RigScreen[] = [
     },
   }),
   shot('09-attach-preview', {
-    description: 'The attach sheet for the news article.',
-    tabs: activate('news'),
+    description: 'The attach sheet for the edited pitch deck.',
+    tabs: activate('pitch'),
     panelOpen: true,
-    edit: (w) => settleAnswer(w, { status: 'complete' }),
+    edit: (w) => {
+      settleAnswer(w, { status: 'complete' })
+      editPitch(w)
+    },
     setup: async (ctx) => {
+      await svc(ctx).pageShare.checkStale(activeTab(ctx))
       const { attachActions } = await import('../features/attach')
       void attachActions(ctx.client, svc(ctx).overlay, () => activeTab(ctx)).present()
       await overlayShown(ctx, 'attach')
+      await waitUntil(() => !!document.querySelector('.md-line--diff'))
     },
   }),
   shot('09b-attached', {
-    description: 'The news article attached to the next question: dashed frame and chips.',
-    tabs: activate('news'),
+    description: 'The edited pitch deck attached to the next question: dashed frame and chips.',
+    tabs: activate('pitch'),
     panelOpen: true,
-    edit: (w) => settleAnswer(w, { status: 'complete' }),
+    edit: (w) => {
+      settleAnswer(w, { status: 'complete' })
+      editPitch(w)
+    },
     setup: async (ctx) => {
+      await svc(ctx).pageShare.checkStale(activeTab(ctx))
       const thread = await ctx.client.threads.ensurePrivateThread()
       if (!thread) throw new Error('rig: no private thread')
       await ctx.client.threads.beginAttach(thread.id, activeTab(ctx))
@@ -450,8 +509,9 @@ export const DESIGN_SCREENS: RigScreen[] = [
     },
   }),
   shot('10a-stale', {
-    description: 'The capital policy memo changed after it was shared: stale.',
-    tabs: activate('notion'),
+    description: 'The pitch deck changed after it was shared: stale.',
+    tabs: activate('pitch'),
+    edit: editPitch,
     setup: async (ctx) => {
       await svc(ctx).pageShare.checkStale(activeTab(ctx))
     },
@@ -461,8 +521,8 @@ export const DESIGN_SCREENS: RigScreen[] = [
     tabs: activate('hireplan'),
   }),
   shot('10c-after-navigation', {
-    description: 'A page that stays on this Mac (local) after navigating away from a shared one.',
-    tabs: activate('news'),
+    description: 'The pitch tab navigated to the dilution grid, which stays on this Mac (local).',
+    tabs: FUND_NAV,
   }),
   shot('11-unshare-confirm', {
     description: 'Unsharing an item from the ledger: the confirmation.',
@@ -701,7 +761,10 @@ export const DESIGN_SCREENS: RigScreen[] = [
     description: 'The page process ended (a page only on this Mac).',
     tabs: BROWSING.flatMap((t) =>
       t.page === 'notion'
-        ? [{ ...t, active: false }, { page: 'dilution', active: true, crashed: true }]
+        ? [
+            { ...t, active: false },
+            { page: 'dilution', active: true, crashed: true },
+          ]
         : [{ ...t, active: false }],
     ),
   }),

@@ -56,7 +56,10 @@ export function Dialog({
           </div>
         </header>
       ) : (
-        heading
+        <>
+          {heading}
+          {byline ? <div className="dialog-by">{byline}</div> : null}
+        </>
       )}
       {children}
       {error ? (

@@ -1,0 +1,92 @@
+/* Tiger — product additions for page state and sharing (sheets, palette, find, downloads,
+   permission, item detail). Values come from DESIGN.md and tokens.css; class names follow the
+   prototype where it has one. Each rule says why it is not in the ported files. */
+
+/* the Markdown box scrolls inside itself in the product (the prototype draws a fixed excerpt) */
+.md {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.md:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* windows of 200 lines are laid out only when they scroll into view (15.1 item 5) */
+.md-win {
+  content-visibility: auto;
+}
+/* reading the page, or the capture failure, in the place of the Markdown (DESIGN.md 15) */
+.md--state {
+  display: grid;
+  place-items: center;
+}
+.sheet-error {
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  font-family: var(--font-ui);
+  font-size: var(--fs-13);
+  line-height: var(--lh-ui);
+  text-align: center;
+  color: var(--ink);
+  word-break: auto-phrase;
+}
+.sheet-error > .i {
+  color: var(--ink-2);
+}
+
+/* the 共有先 picker opens its list in place: one overlay surface at a time (15.3 item 13) */
+.picker-wrap {
+  position: relative;
+}
+button.picker {
+  text-align: start;
+}
+button.picker:hover:not(:disabled) {
+  background: var(--paper-2);
+}
+button.picker:disabled .i {
+  visibility: hidden;
+}
+.picker-list {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  padding: var(--sp-2);
+  border-radius: var(--r-menu);
+  background: var(--paper);
+  box-shadow: var(--shadow-menu);
+}
+.picker-opt {
+  width: 100%;
+  height: var(--h-row);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-row);
+  text-align: start;
+}
+.picker-opt:hover,
+.picker-opt:focus-visible {
+  background: var(--paper-3);
+}
+.picker-opt .picker-name {
+  flex: 1 1 auto;
+  font-weight: var(--fw-regular);
+}
+.picker-opt[aria-selected="true"] .picker-name {
+  font-weight: var(--fw-strong);
+}
+
+/* more than four readers: the list scrolls inside itself, the foot never moves (15.1 item 4) */
+.whos--scroll {
+  max-height: calc(var(--h-row-dense) * 4);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}

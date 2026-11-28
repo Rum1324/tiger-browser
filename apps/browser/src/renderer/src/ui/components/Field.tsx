@@ -78,7 +78,7 @@ export interface CheckProps {
   checked: boolean
   onChange(checked: boolean): void
   disabled?: boolean
-  children: ReactNode
+  children?: ReactNode
 }
 
 /** `.check`: a 16 px box and its label in one 28 px target; Space toggles (10.1). A native checkbox. */

@@ -36,7 +36,7 @@ function FullSidebar({ view }: { view: SidebarView }) {
   const t = useT()
   const { layout } = useServices()
   return (
-    <nav className="sidebar" aria-label={t('region.sidebar')} data-testid="sidebar">
+    <div className="sidebar" data-testid="sidebar">
       <div className="sb-top">
         <span className="lights-slot" aria-hidden="true" />
         <IconButton
@@ -55,7 +55,7 @@ function FullSidebar({ view }: { view: SidebarView }) {
       {!view.privateWindow && view.space ? <Shelf view={view} /> : null}
       <Pocket view={view} />
       <Footer view={view} />
-    </nav>
+    </div>
   )
 }
 
@@ -63,6 +63,7 @@ function SpaceHead({ view }: { view: SidebarView }) {
   const t = useT()
   const { surface, toggle } = useSurface()
   const [menuOpen, setMenuOpen] = useState(false)
+  const services = useServices()
   const space = view.space
   if (!space) return null
   const home = surface.name === 'space-home'
@@ -74,6 +75,13 @@ function SpaceHead({ view }: { view: SidebarView }) {
         aria-label={`${space.name}：${t('sidebar.openHome')}`}
         aria-current={home ? 'page' : undefined}
         onClick={() => toggle({ name: 'space-home', section: 'items' })}
+        onKeyDown={(e) => {
+          // Down on the focused header opens the Space menu (11.5).
+          if (e.key !== 'ArrowDown') return
+          e.preventDefault()
+          setMenuOpen(true)
+          void presentSpaceMenu(services).finally(() => setMenuOpen(false))
+        }}
       >
         <Seal size={28} hue={space.hue} char={sealChar(space.name)} />
         <span className="space-head-text">

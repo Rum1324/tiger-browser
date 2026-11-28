@@ -10,9 +10,9 @@ import { createOverlayGuest, type OverlayGuest } from '../overlay/guest'
 import { OverlayRoot } from '../overlay/OverlayRoot'
 import { Placeholder } from '../overlay/placeholders'
 import { memoryTransportPair } from '../overlay/protocol'
+import { designWorld } from '../testing/design-world'
 import { FakeEngine } from '../testing/fake-engine'
 import { createFixtureServer, type FixtureServer } from '../testing/fixture-server'
-import { designWorld } from '../testing/design-world'
 import type { FixtureWorld } from '../testing/fixtures'
 import '../theme'
 import '../ui/overlay/register'
@@ -165,7 +165,7 @@ function OverlayLayer({
   }
   return (
     <div data-rig-overlay="" style={style}>
-      <OverlayTextProvider t={t}>
+      <OverlayTextProvider t={t} bridge={engine} locale={locale}>
         <OverlayRoot
           guest={guest}
           fallback={(name) => <Placeholder name={name} t={t} bridge={engine} />}
@@ -181,6 +181,7 @@ async function mountApp(
   engine: FakeEngine,
   server: FixtureServer,
 ) {
+  await import('../ui/styles/index.css')
   const pair = memoryTransportPair()
   const guest = createOverlayGuest(pair.guest)
   let client: TigerClient | null = null
@@ -280,7 +281,12 @@ async function main() {
     token: screen.signedIn === false ? null : world.token,
   })
   const server = createFixtureServer(world)
-  if (screen.kind === 'harness') await mountHarness(screen, world, engine, server)
+  if (screen.kind === 'gallery') {
+    await import('../ui/styles/index.css')
+    const { Gallery } = await import('./Gallery')
+    document.documentElement.dataset.theme = theme
+    createRoot(document.getElementById('root') as HTMLElement).render(<Gallery />)
+  } else if (screen.kind === 'harness') await mountHarness(screen, world, engine, server)
   else await mountApp(screen, world, engine, server)
   await settleFrames()
   document.documentElement.dataset.rigScreen = screen.name

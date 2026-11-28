@@ -13,6 +13,8 @@ import { OverlayRoot } from '../../../src/renderer/src/overlay/OverlayRoot'
 import { memoryTransportPair } from '../../../src/renderer/src/overlay/protocol'
 import { guestSurface, makeWorld, renderHook, settle, type World, waitFor } from './world'
 
+const NO_AUDIENCE = { audience: { spaces: [], readers: null, companies: [] }, previous: null }
+
 let w: World | null = null
 afterEach(() => {
   w?.dispose()
@@ -88,7 +90,7 @@ describe('overlay rules (DESIGN.md 15.3 items 13 and 14)', () => {
     expect(host.confirmSheet()).toBe(false)
     host.open(
       'share',
-      { phase: 'extracting', space: null },
+      { phase: 'extracting', space: null, ...NO_AUDIENCE },
       { mode: 'modal' },
       { onEvent: (e) => events.push(e) },
     )

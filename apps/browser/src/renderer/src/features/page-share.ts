@@ -31,12 +31,14 @@ export interface SpaceRef {
   name: string
   hue: SpaceHue
   memberCount: number
+  itemCount: number
 }
 export const spaceRef = (s: Space): SpaceRef => ({
   id: s.id,
   name: s.name,
   hue: s.hue,
   memberCount: s.memberCount,
+  itemCount: s.itemCount,
 })
 
 /**

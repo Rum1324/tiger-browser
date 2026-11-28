@@ -134,6 +134,23 @@ a {
   max-height: calc(100vh - 48px);
   display: flex;
 }
+/* A modal given the stage's rectangle (sheet, palette, dialog: DESIGN.md 2.6, 5.5): the scrim covers
+   the stage only and the surface is centred in it, as the prototype's `.overlay` does. The surface
+   box passes clicks through to the scrim, which closes it; only the drawn surface takes them. */
+[data-overlay-root][data-staged] [data-overlay-backdrop] {
+  inset: auto;
+}
+[data-overlay-root][data-mode="modal"][data-staged] [data-overlay-surface] {
+  transform: none;
+  max-width: none;
+  max-height: none;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+[data-overlay-root][data-staged] [data-overlay-surface] > * {
+  pointer-events: auto;
+}
 [data-overlay-root][data-mode="popover"] [data-overlay-surface] {
   pointer-events: none;
 }
@@ -207,11 +224,11 @@ a {
   position: absolute;
   right: 6px;
   top: 6px;
-  display: none;
+  opacity: 0;
 }
 .tab-li:hover .tab-close,
-.tab-li .tab-close:focus-visible {
-  display: grid;
+.tab-li:focus-within .tab-close {
+  opacity: 1;
 }
 .tab-li:hover .tab {
   padding-right: 30px;
@@ -278,4 +295,11 @@ hr.menu-rule {
 .nt-row {
   width: 100%;
   text-align: start;
+}
+/* a notice title in the capsule is never cut: the detail gives up width instead */
+.notice--capsule .notice-text b {
+  mask-image: none;
+}
+.notice--capsule .notice-text {
+  overflow: hidden;
 }

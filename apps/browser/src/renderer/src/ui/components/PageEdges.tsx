@@ -72,7 +72,7 @@ export function PageEdges({ ring, frame }: { ring: RingState; frame: boolean }) 
   const drawn = !!ring || frame
   useLayoutEffect(() => {
     const card = ref.current?.parentElement
-    if (!card) return
+    if (!card || !drawn) return
     const measure = () => {
       const cs = getComputedStyle(card)
       const next: EdgeGeometry = {

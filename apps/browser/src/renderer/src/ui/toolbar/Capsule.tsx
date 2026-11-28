@@ -41,11 +41,7 @@ export function Capsule() {
   const where = whereText(surface, tabs.activeTab?.url ?? '', space?.name ?? null, t)
   const showDrawn = !focused && where.kind !== 'empty'
   return (
-    <div
-      className={cx('capsule', focused && 'is-focus')}
-      role="group"
-      aria-label={t('capsule.label')}
-    >
+    <div className={cx('capsule', focused && 'is-focus')}>
       <div className="where">
         {showDrawn ? <DrawnUrl where={where} /> : null}
         <input

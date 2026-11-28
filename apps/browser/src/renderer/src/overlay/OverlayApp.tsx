@@ -51,7 +51,7 @@ export function OverlayApp({
   const t = useMemo(() => translator(settings?.locale ?? 'ja'), [settings?.locale])
   if (!guest) return null
   return (
-    <OverlayTextProvider t={t}>
+    <OverlayTextProvider t={t} bridge={bridge} locale={settings?.locale ?? 'ja'}>
       <OverlayRoot
         guest={guest}
         fallback={(name) => <Placeholder name={name} t={t} bridge={bridge} />}

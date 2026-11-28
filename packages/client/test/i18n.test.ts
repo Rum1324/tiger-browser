@@ -106,7 +106,7 @@ describe('message dictionaries', () => {
     expect(aiFailureKey(null)).toBe('ai.ai_failed')
     expect(aiFailureKey('something_new')).toBe('ai.ai_failed')
     expect(t('ja', 'provider.sendsTo', { company: 'Anthropic' })).toBe(
-      '内容は Anthropic に送られます。',
+      '内容はAnthropicに送られます。',
     )
     expect(t('en', 'provider.sendsTo', { company: 'OpenAI' })).toBe('Content is sent to OpenAI.')
   })

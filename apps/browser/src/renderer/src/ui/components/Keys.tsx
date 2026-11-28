@@ -6,7 +6,6 @@ const GLYPH_KEYS: Record<string, IconName> = {
   ctrl: 'kCtrl',
   alt: 'kOpt',
   opt: 'kOpt',
-  esc: 'kEsc',
   return: 'kReturn',
   enter: 'kReturn',
   up: 'kUp',

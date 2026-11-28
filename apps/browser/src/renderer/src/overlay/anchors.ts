@@ -23,8 +23,9 @@ export function anchorRect(
 /** Popover rectangles from DESIGN.md 5.5 and 10.5 (popover 336 wide, model menu 360). */
 export const POPOVER_SIZES = {
   popover: { width: 336, height: 240 },
-  downloads: { width: 336, height: 420 },
-  permission: { width: 336, height: 200 },
+  downloads: { width: 376, height: 420 },
+  permission: { width: 336, height: 220 },
+  'shared-menu': { width: 260, height: 240 },
   find: { width: 360, height: 48 },
   menu: { width: 280, height: 320 },
   'model-picker': { width: 360, height: 420 },
@@ -34,12 +35,32 @@ export function popoverAt(
   anchor: string,
   size: keyof typeof POPOVER_SIZES,
   side: 'below' | 'above' | 'start' | 'end' = 'below',
+  align: 'start' | 'end' = 'end',
 ): Placement {
   return {
     mode: 'popover',
     anchor: anchorRect(anchor),
     size: POPOVER_SIZES[size],
     side,
-    align: 'end',
+    align,
   }
+}
+
+/**
+ * A sheet, dialog or palette over the stage (DESIGN.md 2.6): its scrim covers the stage only and it
+ * is centred there. Without a stage on screen it is centred in the window.
+ */
+export function stageModal(
+  doc: Document | null = typeof document === 'undefined' ? null : document,
+): Placement {
+  // The stage is the page card and, when open, the ask panel beside it (DESIGN.md 4).
+  const rects = ['stage', 'ask-panel']
+    .map((name) => doc?.querySelector(`[data-region="${name}"]`)?.getBoundingClientRect())
+    .filter((r): r is DOMRect => !!r && r.width > 0 && r.height > 0)
+  if (!rects.length) return { mode: 'modal' }
+  const left = Math.min(...rects.map((r) => r.left))
+  const top = Math.min(...rects.map((r) => r.top))
+  const right = Math.max(...rects.map((r) => r.right))
+  const bottom = Math.max(...rects.map((r) => r.bottom))
+  return { mode: 'modal', anchor: { x: left, y: top, width: right - left, height: bottom - top } }
 }

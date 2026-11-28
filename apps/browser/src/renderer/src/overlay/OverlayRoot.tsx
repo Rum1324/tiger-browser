@@ -127,18 +127,28 @@ export function OverlayRoot({
   const Component = surfaceComponent(current.surface)
   const placement = current.placement
   // A popover is drawn at its rectangle inside the full-window view; a hover card fills its view.
-  const at =
+  // A sheet, dialog or palette given the stage's rectangle (DESIGN.md 2.6) puts its scrim there only
+  // and is centred in it; the sidebar and the toolbar stay as they are, on the transparent ground.
+  const rect =
     placement.mode === 'popover'
-      ? {
-          left: placement.bounds.x,
-          top: placement.bounds.y,
-          width: placement.bounds.width,
-          height: placement.bounds.height,
-        }
-      : undefined
+      ? placement.bounds
+      : placement.mode === 'modal'
+        ? placement.anchor
+        : null
+  const at = rect
+    ? { left: rect.x, top: rect.y, width: rect.width, height: rect.height }
+    : undefined
+  const staged = placement.mode === 'modal' && !!rect
   return (
-    <div data-overlay-root="" data-mode={placement.mode} data-surface-name={current.surface}>
-      {placement.mode === 'hovercard' ? null : <div data-overlay-backdrop="" />}
+    <div
+      data-overlay-root=""
+      data-mode={placement.mode}
+      data-staged={staged ? '' : undefined}
+      data-surface-name={current.surface}
+    >
+      {placement.mode === 'hovercard' ? null : (
+        <div data-overlay-backdrop="" style={staged ? at : undefined} />
+      )}
       <div
         ref={surfaceRef}
         data-overlay-surface=""

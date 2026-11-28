@@ -37,7 +37,7 @@ export function Rail({ view }: { view: SidebarView }) {
   const more = all.length - shown.length
   const space = view.space
   return (
-    <nav className="sidebar sidebar--rail" aria-label={t('region.sidebar')} data-testid="sidebar">
+    <div className="sidebar sidebar--rail" data-testid="sidebar">
       <div className="sb-top">
         <span className="lights-slot" aria-hidden="true" />
       </div>
@@ -103,7 +103,7 @@ export function Rail({ view }: { view: SidebarView }) {
           onClick={() => layout.toggleSidebar()}
         />
       </footer>
-    </nav>
+    </div>
   )
 }
 
