@@ -45,7 +45,7 @@ import { type RestoredWindow, SessionRestoreStore } from './store/session-restor
 import { defaultSettings, SettingsStore } from './store/settings'
 import { type Cipher, TokenStore } from './store/token'
 import type { TabController } from './tab'
-import { chromeLikeUserAgent } from './user-agent'
+import { engineUserAgent } from './user-agent'
 import { EngineWindow } from './window'
 
 export const TAB_PARTITION = 'persist:tabs'
@@ -121,7 +121,7 @@ export class Engine {
         }
       },
     )
-    this.userAgent = chromeLikeUserAgent(app.userAgentFallback)
+    this.userAgent = engineUserAgent(app.userAgentFallback, app.getVersion())
     app.userAgentFallback = this.userAgent
 
     this.uiSession = session.fromPartition(UI_PARTITION)

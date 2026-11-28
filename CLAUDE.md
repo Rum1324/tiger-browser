@@ -47,8 +47,9 @@ for other packages' tests. `README.md` has the commands for running, testing and
 - **Sessions**: `persist:tabs` for normal windows, a fresh in-memory partition per private window,
   `persist:chrome-ui` for the UI, which is served from `tiger://`. Default-deny permission handlers on
   every session.
-- **User agent**: Chromium's own shape (`Chrome/<major>.0.0.0`, no app or Electron token), identical on
-  every request. Popups become tabs through `setWindowOpenHandler` → `action: 'allow'` + `createWindow`
+- **User agent**: Electron's own (`Tiger/<version> Chrome/<full> Electron/<version>`), identical on every
+  request. Never a Chrome-shaped one: Google refuses sign-in when a Chrome User-Agent meets Electron's
+  empty `window.chrome`, and accepted the honest one on a founder's Mac (`docs/research/spike-result-2026-11-28.md`). Popups become tabs through `setWindowOpenHandler` → `action: 'allow'` + `createWindow`
   so `window.opener` survives. Keep your own `webContents` reference per tab (Electron 45 hangs when
   `view.webContents` is read after destruction).
 - **Capture**: DOM pages are extracted by a sandboxed preload in the isolated world. Google Docs, Sheets

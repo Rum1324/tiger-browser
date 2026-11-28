@@ -6,7 +6,7 @@ import { inviteTokenFromUrl } from '../../src/main/invite'
 import { appMenuTemplate, pageMenuTemplate, shortcutItems } from '../../src/main/menus'
 import { resolveUiFile, UI_CSP, uiCsp } from '../../src/main/protocol'
 import { mergeSuggestions } from '../../src/main/suggest'
-import { chromeLikeUserAgent } from '../../src/main/user-agent'
+import { engineUserAgent } from '../../src/main/user-agent'
 import { nextZoom } from '../../src/main/zoom'
 
 describe('mergeSuggestions', () => {
@@ -231,9 +231,18 @@ describe('small helpers', () => {
   it("the user agent has Chromium's shape", () => {
     const electron =
       'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) tiger-browser/0.1.0 Chrome/156.0.8078.109 Electron/45.5.0 Safari/537.36'
-    expect(chromeLikeUserAgent(electron)).toBe(
-      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36',
+    // The Electron token and the full Chrome version stay: Google rejects a Chrome-shaped
+    // User-Agent from this engine and accepts the honest one.
+    expect(engineUserAgent(electron, '0.1.0')).toBe(
+      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Tiger/0.1.0 Chrome/156.0.8078.109 Electron/45.5.0 Safari/537.36',
     )
+    const scoped = electron.replace('tiger-browser/0.1.0', '@tiger/browser/0.1.0')
+    expect(engineUserAgent(scoped, '0.1.0')).toContain(
+      ') Tiger/0.1.0 Chrome/156.0.8078.109 Electron/45.5.0',
+    )
+    expect(engineUserAgent(scoped, '0.1.0')).not.toContain('@')
+    const bare = electron.replace(' tiger-browser/0.1.0', '')
+    expect(engineUserAgent(bare, '1.2.3-beta+4')).toContain(') Tiger/1.2.3-beta+4 Chrome/')
   })
 
   it('zoom steps along the ladder and clamps', () => {
