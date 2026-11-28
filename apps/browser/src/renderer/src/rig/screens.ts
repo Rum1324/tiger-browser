@@ -472,9 +472,26 @@ const shareThread = shot('17-share-thread-confirm', {
   },
 })
 const settings = shot('19-settings', {
-  description: 'Settings.',
+  description: 'Settings: two sites never shared, Google Drive connected, one remembered permission.',
   tabs: BROWSING,
   route: { name: 'settings', section: 'general' },
+  edit: (w) => {
+    w.settings.userBlockedHosts = ['kaikei-cloud.jp', 'line.me']
+  },
+  setup: async (ctx) => {
+    ctx.engine.google = { connected: true, email: ctx.world.me.email, configured: true }
+    ctx.engine.emit('google.changed', ctx.engine.google)
+    ctx.engine.permissions = [
+      {
+        origin: 'https://meet.kotonoha.example',
+        permission: 'microphone',
+        allow: true,
+        decidedAt: '2026-11-20T01:00:00.000Z',
+      },
+    ]
+    await svc(ctx).permissions.loadRemembered()
+    await waitUntil(() => !!ctx.client.google.store.getState().connection?.connected)
+  },
 })
 const itemDetail = shot('21-item-detail', {
   description: 'The pitch deck as the Space holds it, with its versions.',
@@ -546,9 +563,19 @@ export const DESIGN_SCREENS: RigScreen[] = [
   }),
   privateWindow,
   shot('06-first-run', {
-    description: 'First run.',
+    description: 'First run: signed in, no Space yet; the first Space being named.',
     tabs: [{ page: '', active: true }],
     firstRunDone: false,
+    edit: (w) => {
+      w.spaces = []
+      w.items = []
+      w.threads = []
+    },
+    setup: async () => {
+      await waitUntil(() => !!document.querySelector('[data-testid="first-run-name"]'))
+      typeInto('[data-testid="first-run-name"]', '資金調達 2027')
+      await new Promise((r) => setTimeout(r, 30))
+    },
   }),
   dark('07-dark-01-browse', browse),
   dark('07-dark-02-ask-panel', askPanel),

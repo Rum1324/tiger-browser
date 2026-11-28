@@ -81,6 +81,9 @@ async function loaded(client: TigerClient, signedIn: boolean) {
     return
   }
   await waitFor(() => client.session.store.getState().status === 'signedIn', 'sign-in')
+  await waitFor(() => client.spaces.store.getState().load.status === 'ready', 'spaces')
+  // A member with no Space yet (first run) has no index, threads or items to wait for.
+  if (client.spaces.store.getState().list.length === 0) return
   await waitFor(() => client.urlShare.store.getState().load.status === 'ready', 'item index')
   await waitFor(() => client.threads.store.getState().load.status === 'ready', 'threads')
   await waitFor(() => client.items.store.getState().load.status === 'ready', 'items')
@@ -290,6 +293,11 @@ async function main() {
     createRoot(document.getElementById('root') as HTMLElement).render(<Gallery />)
   } else if (screen.kind === 'harness') await mountHarness(screen, world, engine, server)
   else await mountApp(screen, world, engine, server)
+  await settleFrames()
+  // A screenshot shows where the screen settles: finish the theme re-tint and other running
+  // transitions (a screen that froze its animations on purpose, 03c, has paused them).
+  for (const a of document.getAnimations())
+    if (a instanceof CSSTransition && a.playState === 'running') a.finish()
   await settleFrames()
   document.documentElement.dataset.rigScreen = screen.name
   document.documentElement.dataset.rigReady = 'true'

@@ -62,7 +62,11 @@ describe('menus and dialogs opened from a control', () => {
     w = await makeWorld({ tabs: TABS })
     const done = presentCreateSpace(w.services)
     const s = await opened(w, 'create-space')
-    expect(s.props).toEqual({ busy: false, error: null })
+    // The first colour no Space of the member uses is preselected (16a2).
+    expect(s.props).toMatchObject({ mode: 'create', name: '', busy: false, error: null })
+    expect(w.client.spaces.store.getState().list.map((x) => x.hue)).not.toContain(
+      (s.props as { hue: string }).hue,
+    )
     w.guest.emit(s.id, { type: 'create', name: '営業', hue: 'teal' })
     const id = await done
     expect(id).toBeTruthy()
@@ -78,7 +82,7 @@ describe('menus and dialogs opened from a control', () => {
     w.server.failRoute('createSpace', 'invalid_request', 400)
     const done = presentCreateSpace(w.services)
     const s = await opened(w, 'create-space')
-    w.guest.emit(s.id, { type: 'create', name: 'x' })
+    w.guest.emit(s.id, { type: 'create', name: 'x', hue: 'amber' })
     await waitFor(
       () => (w.guest.store.getState().current?.props as { error: unknown } | undefined)?.error,
       'error in the dialog',
@@ -175,15 +179,36 @@ describe('engine-driven prompts', () => {
     expect(w.services.permissions.store.getState().queue.map((q) => q.requestId)).toEqual(['p2'])
   })
 
-  it('an invite link opened in the engine shows the offer; accepting joins and opens Space home', async () => {
+  it('an invite link opened in the engine shows the preview; accepting joins, switches and says so', async () => {
     w = await makeWorld({ tabs: TABS })
     unbind = bindAutoSurfaces(w.services)
     await settle(() => w.engine.emit('invite.open', { token: 'invite-token-abcdefghij' }))
     const s = await opened(w, 'invite')
     expect(s.props).toMatchObject({ token: 'invite-token-abcdefghij', busy: false })
+    // The preview arrives before anything is joined (15.3 item 18).
+    await waitFor(
+      () => (w.guest.store.getState().current?.props as { preview: unknown } | undefined)?.preview,
+      'preview in the dialog',
+    )
+    expect(w.server.requests.some((r) => r.route === 'acceptInvite')).toBe(false)
+    expect(w.guest.store.getState().current?.props).toMatchObject({
+      email: w.world.me.email,
+      previewLoading: false,
+      error: null,
+    })
     w.guest.emit(s.id, { type: 'accept' })
     await waitFor(() => w.server.requests.some((r) => r.route === 'acceptInvite'), 'accept')
-    await waitFor(() => w.services.router.store.getState().route.name === 'space-home', 'home')
+    await waitFor(() => w.services.overlay.store.getState().open === null, 'closed')
+    const joined = w.world.spaces[2]?.id
+    await waitFor(() => w.client.spaces.store.getState().currentSpaceId === joined, 'switched')
+    expect(w.services.notices.store.getState().current?.notice.key).toBe('invite.joined')
+  })
+
+  it('an invite opened while signed out goes through sign-in first', async () => {
+    w = await makeWorld({ tabs: TABS, signedIn: false })
+    unbind = bindAutoSurfaces(w.services)
+    await settle(() => w.engine.emit('invite.open', { token: 'invite-token-abcdefghij' }))
+    await waitFor(() => w.services.router.store.getState().route.name === 'sign-in', 'sign-in')
     expect(w.services.overlay.store.getState().open).toBeNull()
   })
 

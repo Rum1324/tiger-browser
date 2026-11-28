@@ -133,3 +133,41 @@ Out of MVP: auto-capture rules, Slack read connector, Chromium fork, extension s
 5. Add side-panel chat with model router and Space-scoped retrieval with citations.
 6. Add "export to Google Doc".
 7. Write a short README on running the browser locally and packaging it.
+
+---
+
+## 11. Decisions made after this handoff
+
+Recorded by Claude Code from the founder's answers. **[decided]** unless marked otherwise.
+
+### 2026-11-28
+- **Design direction:** Rooms, with the dashed "attached to one question" frame from Lens and the
+  typographic provenance from Paper. Final design in `design/final/`.
+- **Engine:** Electron stays for the dogfood. Google sign-in, Docs, Drive, Slack and Notion worked on
+  the founder's Mac with Electron's own User-Agent; a Chrome-shaped one is refused
+  (`docs/research/spike-result-2026-11-28.md`). The Chromium fork is a planned project, not an emergency.
+  No password autofill and no iCloud Keychain passkeys exist in Electron.
+- **Sharing a private thread:** confirm, then share; it copies chosen messages into a new Space thread.
+- **Working rule:** when a design or product decision is the founder's and he is away, proceed with the
+  recommended option, keep it reversible, and flag it in the next report.
+
+### 2026-11-29 (the founder's sketch of the next layer)
+- **Screen context:** the member's own AI reads their screen context continuously (option B), because
+  context is the point of the product; the founder expects small local models later and accepts
+  relaxing the old default-private rule until then. Blocklisted pages and private windows stay
+  excluded. Sharing with the team still needs an explicit act. See `CLAUDE.md` invariants 1 and 2.
+- **Profile = Space.** One concept. The boundary is membership: each Space is configured with who is in
+  it, which covers both several teams inside one organisation and a project across organisations. The
+  name is open **[open]**.
+- **Document first, not chat first.** Chat transcripts pile up and mix what matters, repetition and
+  what is obsolete. Each topic has one shared document that is kept current (the "main branch");
+  conversations are side work whose key points are pushed into it. Finished conversations are archived,
+  not deleted. A full-window overlay mini chat is for quick questions and for follow-ups that update
+  the document.
+- **`/btw`:** asking about a part of the document asks the agent that wrote that part, privately.
+- **Team chat:** Tiger's own, not an embedded Slack.
+- **Must-haves for the two-week dogfood:** the shared document with pushes, and `/btw`.
+- **Orb:** the control at the top left is a voice interface to the main agent that spans all Spaces.
+  Agents form a tree: one across all Spaces, one per Space, sub-agents per job. **[proposed]** scope and
+  timing: after the dogfood must-haves.
+

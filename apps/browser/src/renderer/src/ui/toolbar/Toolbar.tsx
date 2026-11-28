@@ -37,7 +37,10 @@ export function Toolbar({ actions }: { actions?: ReactNode }) {
     !!space &&
     share.state !== 'private' &&
     surface.name !== 'item' &&
-    surface.name !== 'space-home'
+    surface.name !== 'space-home' &&
+    surface.name !== 'settings' &&
+    surface.name !== 'sign-in' &&
+    surface.name !== 'first-run'
   return (
     <div className="toolbar" data-testid="toolbar">
       <div className="nav">

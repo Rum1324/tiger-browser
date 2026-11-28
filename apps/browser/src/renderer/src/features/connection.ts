@@ -31,17 +31,18 @@ export function createConnectionModel(
   now: () => number = Date.now,
 ): ConnectionModel {
   const initial = client.ui.getState().connection
-  const store = createStore<ConnectionModelState>({
-    state: initial,
-    since: isDown(initial) ? now() : null,
-    backAt: null,
-  })
+  const store = createStore<ConnectionModelState>({ state: initial, since: null, backAt: null })
+  // A loss is a loss of a connection that existed: the first `offline` while starting is not shown
+  // as lost until the socket has been online once (or the client says it is reconnecting).
+  let wasOnline = initial === 'online'
   let timer: ReturnType<typeof setTimeout> | null = null
   const off = client.ui.subscribe((u) => {
     const prev = store.getState()
-    const next = u.connection
+    // After a loss the client goes back through `connecting` on each attempt: that is reconnecting.
+    const next = u.connection === 'connecting' && wasOnline ? 'reconnecting' : u.connection
     if (next === prev.state) return
-    if (isDown(next)) {
+    if (next === 'online') wasOnline = true
+    if (isDown(next) && (wasOnline || next === 'reconnecting')) {
       store.setState({ state: next, since: prev.since ?? now(), backAt: null })
     } else if (next === 'online' && prev.since !== null) {
       store.setState({ state: next, since: null, backAt: now() })

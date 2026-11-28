@@ -103,16 +103,31 @@ describe('shell: surfaces and the page slot', () => {
     await waitFor(() => bounds(), 'page shown')
   })
 
-  it('first run covers everything until it is completed', async () => {
-    w = await makeWorld({ tabs: [{ page: 'pitch', active: true }] })
+  it('first run, signed out: sign-in covers everything until 「サインインせずに使う」', async () => {
+    w = await makeWorld({ tabs: [{ page: 'pitch', active: true }], signedIn: false })
     w.services.layout.store.setState({ firstRunDone: false })
     const { el } = await mount()
-    await settle()
-    expect(el.querySelector('[data-testid="surface-first-run"]')).not.toBeNull()
+    await waitFor(() => el.querySelector('[data-testid="surface-sign-in"]'), 'sign-in')
     await settle(() =>
       (el.querySelector('[data-testid="first-run-skip"]') as HTMLButtonElement).click(),
     )
     await waitFor(() => bounds(), 'page after first run')
+    expect(w.services.layout.store.getState().firstRunDone).toBe(true)
+  })
+
+  it('first run, signed in: 06 until the member has a Space (one they already have counts)', async () => {
+    w = await makeWorld({ tabs: [{ page: 'pitch', active: true }] })
+    w.services.layout.store.setState({ firstRunDone: false })
+    const { el } = await mount()
+    await waitFor(() => el.querySelector('[data-testid="surface-first-run"]'), 'first run')
+    const { bindFirstRun } = await import('../../../src/renderer/src/features/first-run')
+    const off = bindFirstRun(w.services)
+    try {
+      await waitFor(() => bounds(), 'page once the Spaces are known')
+      expect(w.services.layout.store.getState().firstRunDone).toBe(true)
+    } finally {
+      off()
+    }
   })
 
   it('private window: the frame carries no hue', async () => {

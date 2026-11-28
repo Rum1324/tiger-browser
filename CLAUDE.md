@@ -5,9 +5,17 @@ from what members explicitly share. Product context and decision status: `docs/H
 
 ## Product invariants — never violate
 
-1. **Default private.** Page content leaves the machine only on an explicit user action: "share to Space",
-   or attaching the current page to one AI message. Enforced in the Electron main process, not only in UI.
-2. **Blocklist.** Banking, email bodies, password managers, incognito tabs can never be captured or attached.
+1. **Private to the team by default; visible to the member's own AI.** Nothing a member sees reaches a
+   Space, a teammate or Tiger's stored team context except by an explicit act of that member: sharing a
+   page, or approving a push into a topic's document. The member's own AI is different: it reads their
+   screen context (tab titles, URLs, page text) continuously and that context is sent to the chosen
+   model provider without a per-question confirmation. The founder decided this on 2026-11-29, replacing
+   the earlier "nothing leaves the machine without an explicit act"; the accepted cost is that browsing
+   data reaches the model provider. It passes through the Tiger server only to make the model call and
+   is not indexed, logged or kept there outside the member's own private conversation.
+2. **Blocklist and the off switch.** Banking, email bodies, password managers, sign-in pages and private
+   windows are never read by any AI and never captured, under rule 1 too. A visible switch turns screen
+   context off. Enforced in the Electron main process, not only in UI.
 3. **Provenance.** Every shared item records who shared it, the source URL, and when. Unshare deletes the
    content, its versions, and its embeddings; only an audit tombstone remains.
 4. **Keys stay on the server.** LLM provider keys and provider calls never exist in the browser client.
@@ -89,8 +97,9 @@ for other packages' tests. `README.md` has the commands for running, testing and
 - Do not run `git commit`, `git push`, `git checkout`, or `git stash`. The orchestrator owns git.
 - Stay inside the directories your brief names. Other agents are editing the rest in parallel.
 - Only one agent at a time may build or run the e2e suite in `apps/browser` (they share `out/`).
-- The URL of a page a member merely has open is private too: no request may carry it. Open tabs are
-  matched against the local item index, never looked up on the server.
+- The URL of a page a member merely has open never goes to teammates or into stored team context. It may
+  go to the model provider as that member's own AI context (invariant 1). Open tabs are still matched
+  against the local item index, never looked up on the server.
 - Wrap every dependency install: `flock /tmp/tiger-pnpm.lock pnpm <args>`.
 - Your knowledge may be stale (today is 2026-11-26). Check versions and API shapes against the registry or
   official docs before relying on memory.

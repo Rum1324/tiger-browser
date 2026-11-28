@@ -68,3 +68,20 @@
   box-shadow: none;
   cursor: default;
 }
+
+/* 19: a remembered permission — the site in mono over what was decided, and 「取り消す」. */
+.hosts--perms .hostrow {
+  height: auto;
+  min-height: 44px;
+  padding-block: var(--sp-2);
+  padding-right: var(--sp-3);
+}
+.perm-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.set-text--quiet {
+  color: var(--ink-2);
+}

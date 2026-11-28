@@ -28,7 +28,18 @@ import { TabMarks, tabTitle } from './TabRow'
  */
 export function Sidebar() {
   const { sidebar } = useEffectiveLayout()
-  const view = useSidebar()
+  const raw = useSidebar()
+  const { surface } = useSurface()
+  // Settings is Tiger's own page: no tab is active and no shelf row is current (11.12).
+  const view =
+    surface.name === 'settings'
+      ? {
+          ...raw,
+          tabs: raw.tabs.map((r) => ({ ...r, active: false })),
+          pins: raw.pins.map((r) => ({ ...r, active: false })),
+          shelf: raw.shelf.map((x) => ({ ...x, current: false })),
+        }
+      : raw
   if (sidebar === 'rail') return <Rail view={view} />
   return <FullSidebar view={view} />
 }
