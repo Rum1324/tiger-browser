@@ -182,4 +182,8 @@ Recorded by Claude Code from the founder's answers. **[decided]** unless marked 
   what was pushed with it: its text, its sources, and a short backing note the pushing member approved
   in the same preview. It never reads the author's private conversation. Asking the author in person is
   a later step that goes through the author's approval.
+- **The Orb's core is a fast local decision model** (founder, same day): speech controls the browser
+  without a visible wait, in the manner of Jev and its browser and desktop controllers, with an
+  open-weights model on the member's machine because Jev is hosted only. Not scheduled; what the
+  sources say and the first steps are in `docs/BACKLOG.md` section 1.
 
