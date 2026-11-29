@@ -130,6 +130,24 @@ describe('pure rules of Spaces, people, settings and entry', () => {
   })
 })
 
+describe('a first connection that does not come up', () => {
+  it('counts as lost from when it began trying, after the grace period', async () => {
+    const ui = createStore<{ connection: 'offline' | 'connecting' | 'online' | 'reconnecting' }>({
+      connection: 'offline',
+    })
+    const model = createConnectionModel(
+      { ui } as unknown as Parameters<typeof createConnectionModel>[0],
+      () => 42,
+      5,
+    )
+    ui.setState({ connection: 'connecting' })
+    expect(model.store.getState().since).toBeNull()
+    await new Promise((r) => setTimeout(r, 20))
+    expect(model.store.getState()).toMatchObject({ state: 'reconnecting', since: 42 })
+    model.dispose()
+  })
+})
+
 describe('the English dictionary', () => {
   it('has no Japanese text (except the name of the language) and splits like the Japanese', async () => {
     const { en, ja } = await import('../../../src/renderer/src/i18n')

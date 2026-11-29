@@ -258,8 +258,9 @@ export const RIG_SCREENS: RigScreen[] = [
     description: 'The menu behind 「共有中」 on the pitch deck (DESIGN.md 10.5; no shot).',
     tabs: activate('pitch'),
     setup: async ({ services }) => {
+      await waitUntil(() => !!document.querySelector('[data-state="fresh"] .st-main'), 5000)
       document.querySelector<HTMLButtonElement>('[data-state="fresh"] .st-main')?.click()
-      await waitUntil(() => services?.overlay.store.getState().open?.surface === 'menu')
+      await waitUntil(() => services?.overlay.store.getState().open?.surface === 'menu', 5000)
     },
   },
   {
@@ -953,7 +954,7 @@ export const DESIGN_SCREENS: RigScreen[] = [
     panelOpen: true,
     setup: async (ctx) => {
       ctx.server.setOffline(true)
-      await waitUntil(() => ctx.client.ui.getState().connection !== 'online', 5000)
+      await waitUntil(() => svc(ctx).connection.store.getState().since !== null, 8000)
     },
   }),
   shot('20c-page-load-error', {
