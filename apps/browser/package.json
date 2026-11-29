@@ -5,9 +5,9 @@
   "description": "Tiger browser engine (Electron)",
   "main": "./out/main/index.js",
   "scripts": {
-    "dev": "electron-vite dev",
+    "dev": "node scripts/ensure-electron.mjs && electron-vite dev",
     "build": "electron-vite build",
-    "start": "electron-vite preview",
+    "start": "node scripts/ensure-electron.mjs && electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
     "test:e2e": "electron-vite build && xvfb-run -a --server-args='-screen 0 1600x1000x24' vitest run -c vitest.e2e.config.ts",
