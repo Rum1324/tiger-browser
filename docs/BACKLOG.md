@@ -76,7 +76,60 @@ Jev is hosted only, so Tiger needs an open-weights model that does the same job 
    checked at the source).
 5. Only then design the Orb around the measured delay.
 
-## 2. Open items from the build
+## 2. The Orb beyond the browser: one spoken request, several steps across the desktop
+
+Asked by the founder on 2026-11-29. The Orb must not stop at the edge of the browser. The founder's
+example, said aloud: "set me up for the upcoming 61A hw".
+
+1. Download the file from the 61A website.
+2. Move it into a certain folder. The first time the founder moves it himself; the assistant notices
+   and asks whether it should do that from now on.
+3. Open the folder in VS Code.
+4. Say "it's ready, sir", or only play a completion sound, depending on a setting.
+
+"This is the level of intelligence I want." It has to be fast and cheap.
+
+### How it can be both fast and cheap (inferred; nothing built or measured)
+
+- **Pay for reasoning once, not on every run.** The first time, the main agent plans the steps or the
+  member demonstrates them. The result is saved as a routine: an ordered list of typed actions with
+  slots (which site, which assignment, which folder, which app). Later runs are matched to the routine
+  by the local decision model of section 1 and carried out by code, with no large-model call per step.
+- **Keep judgment only where the world changes.** "Which link is the upcoming homework" is one
+  classification over the page's links per run. Every other step is fixed.
+- **Learn from what the member does through Tiger.** Tiger owns the download, so a "move to folder"
+  action on the finished download is observed without watching the disk; after the first move Tiger
+  asks whether 61A homework always goes there. A move made in Finder would need file-system watching
+  and the macOS permissions for it: **unknown**.
+- **Speech out** uses the operating system's voice or a sound; no model call.
+
+### Limits to set before building (proposed)
+
+- A fixed list of desktop actions: move a file Tiger downloaded into a folder the member chose, unpack
+  it, open a folder or file with an app the member chose, speak, play a sound. No free-form shell
+  command. Page content is untrusted; a routine that can run arbitrary commands turns a malicious page
+  into code running on the member's machine.
+- A learned routine is saved only after the member says yes, and is shown as readable steps that can
+  be edited or deleted.
+- Routines belong to their member and reach a Space only by an explicit act (invariant 1).
+
+### Unknown
+
+- Whether a routine recorded on a course site survives the site's next change without the main agent,
+  and how often it needs repair.
+- What the Electron main process can do here and what needs a native helper on macOS. Moving files and
+  "open with" are available to it; watching Finder and controlling other apps are not established.
+- Time from the end of the sentence to "ready". The download should dominate; the rest is expected to
+  be under a second.
+
+### First steps
+
+1. The action list and the routine format.
+2. The 61A example end to end with a hand-written routine, timed.
+3. Learning the move from the finished download.
+4. Matching spoken requests to routines with the decision model.
+
+## 3. Open items from the build
 
 Contract (`packages/shared`):
 - `Space.seal`: the seal is the first character of the name today and cannot be edited.

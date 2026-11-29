@@ -186,4 +186,7 @@ Recorded by Claude Code from the founder's answers. **[decided]** unless marked 
   without a visible wait, in the manner of Jev and its browser and desktop controllers, with an
   open-weights model on the member's machine because Jev is hosted only. Not scheduled; what the
   sources say and the first steps are in `docs/BACKLOG.md` section 1.
+- **The Orb reaches beyond the browser** (founder, same day): one spoken request runs several steps
+  across the desktop (download, file into a learned folder, open in an editor, say it is ready), fast
+  and cheaply. The example and a proposed mechanism are in `docs/BACKLOG.md` section 2.
 
