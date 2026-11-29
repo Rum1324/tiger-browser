@@ -326,7 +326,8 @@ export const ja = {
   'signIn.note':
     'サインインすると、スペースをつくり、メンバーが共有したページをもとに質問できます。',
   'signIn.google': 'Googleでサインイン',
-  'signIn.dev': '開発用ログイン',
+  'signIn.dev': '開発用サインイン',
+  'signIn.devNote': '開発中のサーバー専用です。メールアドレスだけでサインインします。',
   'signIn.email': 'メールアドレス',
   'signIn.name': '名前',
   'signIn.working': 'サインインしています…',

@@ -142,6 +142,8 @@ Contract (`packages/shared`):
 Browser:
 - Tab groups in the engine (the Stage Manager model) and the screen-context change (option B).
 - Motion from `design/final/DESIGN.md` section 6.
+- The sign-in screen still says open pages stay on this Mac until shared or attached. That is true of
+  what is built today and must be rewritten when the screen-context change (option B) lands.
 - The invite dialog can be reopened repeatedly by a page that navigates to `tiger://invite/...`.
 - The Space menu scrolls as a whole past seven Spaces instead of scrolling only its list.
 - Offline: a question sent just before the connection drops gets no halt block.

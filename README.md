@@ -73,7 +73,20 @@ pnpm dev:browser                      # electron-vite dev; the UI loads from the
 
 The window opens on the designed UI: sign in with Google (needs `TIGER_GOOGLE_CLIENT_ID`, section 7), create the first Space, then share a page through the preview sheet, ask in the ask panel or `@Tiger` in Space home, attach the current page to one question, unshare from the item page. 「サインインせずに使う」 leaves a plain browser. The browser talks to `http://localhost:8787` unless `TIGER_SERVER_URL` is set.
 
-Without a Google client, use the developer harness, which has a dev sign-in form (any email, no password; it works only while the server has `AUTH_DEV_LOGIN=1`): `TIGER_UI=harness pnpm dev:browser`. The harness is for development only: a packaged app always loads the product UI (`src/main/env.ts`).
+**Without a Google client (development only).** `AUTH_DEV_LOGIN` is read by `apps/server/src/config.ts`; its default is `0` (off), and `.env.example` sets it to `1`, so the `cp .env.example .env` above already turns it on. The server refuses to start with it on when `NODE_ENV=production`. To be explicit, or if your `.env` has it off, pass it on the command line. Three terminals from the repository root:
+
+```sh
+# 1. database (Mac with Docker; on Linux without Docker: bash apps/server/scripts/dev-db.sh)
+docker compose up -d db
+
+# 2. server: dev sign-in on; no provider key means the mock model, add ANTHROPIC_API_KEY=... for a real one
+cd apps/server && AUTH_DEV_LOGIN=1 RETRIEVAL_EMBEDDER=hash pnpm start
+
+# 3. the designed UI
+pnpm dev:browser
+```
+
+The designed sign-in screen then shows a small 「開発用サインイン」 (Developer sign-in) form under the Google button: any email and name, no password. After it the app continues as after a Google sign-in (first run, then the Space). The form exists only under `pnpm dev:browser` (`import.meta.env.DEV`); a production build or packaged app does not contain it. If the server has `AUTH_DEV_LOGIN` off, the form shows 「開発用ログインは無効です。Googleでサインインしてください。」. The Google path above stays the real one. The older developer harness (`TIGER_UI=harness pnpm dev:browser`, with its own dev sign-in form) remains as a developer tool; a packaged app always loads the product UI (`src/main/env.ts`).
 
 The app cannot be pointed at a second server instance or restarted into another user without clearing its profile; to simulate a second founder use a second profile: `TIGER_USER_DATA_DIR=/tmp/tiger-b pnpm dev:browser` (the variable is verified by the E2E suite; two simultaneous dev instances were not tried).
 

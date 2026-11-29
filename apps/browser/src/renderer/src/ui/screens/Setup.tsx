@@ -8,6 +8,7 @@ import { FieldLabel, Input } from '../components/Field'
 import { sealChar } from '../components/Seal'
 import { Icon, type IconName } from '../icons/Icon'
 import { MiniEdge, Swatches } from '../overlay/CreateSpaceDialog'
+import { DevSignIn, devSignInEnabled } from './DevSignIn'
 
 /**
  * The two-column setup card (DESIGN.md 5.6) shared by sign-in (20a) and first run (06): the step
@@ -57,6 +58,8 @@ export function SignIn() {
   const { skip } = useFirstRun()
   const booting = s.status === 'booting'
   const waiting = s.status === 'signingIn'
+  // A failure of the developer form shows under that form, not in the Google block.
+  const [viaDev, setViaDev] = useState(false)
   const failed = s.error && s.error.key !== 'google.flow.cancelled' ? s.error : null
   const offline = s.status === 'offline'
   const items: [IconName, string, string][] = [1, 2, 3, 4].map((n) => {
@@ -92,14 +95,17 @@ export function SignIn() {
                   icon="exportOut"
                   data-testid="sign-in-google"
                   data-autofocus
-                  onClick={() => void s.signInWithGoogle()}
+                  onClick={() => {
+                    setViaDev(false)
+                    void s.signInWithGoogle()
+                  }}
                 >
                   {t('signIn.google')}
                 </Button>
               )}
               <span className="field-help">{t('signIn.browserNote')}</span>
             </div>
-            {failed || offline ? (
+            {(failed || offline) && !viaDev ? (
               <div className="halt setup-halt" role="alert">
                 <div className="halt-head">
                   <Icon name={offline ? 'offline' : 'warn'} />
@@ -112,6 +118,17 @@ export function SignIn() {
                   </Button>
                 </div>
               </div>
+            ) : null}
+            {/* `import.meta.env.DEV` is written out so a production build folds this to nothing. */}
+            {import.meta.env.DEV && devSignInEnabled() && !waiting ? (
+              <DevSignIn
+                working={s.working}
+                error={viaDev ? failed : null}
+                onSubmit={(email, name) => {
+                  setViaDev(true)
+                  void s.devLogin(email, name)
+                }}
+              />
             ) : null}
             <p className="setup-alt">
               <LinkButton data-testid="first-run-skip" onClick={skip}>

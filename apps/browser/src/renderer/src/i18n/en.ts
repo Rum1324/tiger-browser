@@ -301,6 +301,7 @@ export const en: Readonly<Record<UiKey, string>> = {
     'Signed in, you can create Spaces and ask questions answered from the pages members shared.',
   'signIn.google': 'Sign in with Google',
   'signIn.dev': 'Developer sign-in',
+  'signIn.devNote': 'For development servers only. Signs in with an email address, no password.',
   'signIn.email': 'Email',
   'signIn.name': 'Name',
   'signIn.working': 'Signing in…',
