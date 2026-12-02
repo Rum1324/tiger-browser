@@ -129,7 +129,62 @@ example, said aloud: "set me up for the upcoming 61A hw".
 3. Learning the move from the finished download.
 4. Matching spoken requests to routines with the decision model.
 
-## 3. Open items from the build
+## 3. Select mode: point at anything and ask
+
+Asked by the founder on 2026-12-02. Not scheduled.
+
+A shortcut puts the window into select mode. Every element becomes selectable: the element under the
+pointer is highlighted as a whole (not a text highlight), and clicking it opens a question to Claude
+about that element. The founder's reference is the comment mode of Claude's artifacts. It must work
+everywhere: on any web page, on a document shared with teammates, and on a personal one. Its purpose
+is to speed up collaboration.
+
+Notes for the design (inferred; nothing built):
+
+- **It is the general form of `/btw`.** On the shared document the thing picked is a block; on a web
+  page it is a DOM element. One interaction, two kinds of anchor. `AsideAnchor` in
+  `packages/shared/src/topics.ts` would gain a page-element variant (URL, a locator, the element's
+  text), so both should be designed and built as one feature.
+- **Where the highlight is drawn.** The sandboxed tab preload already runs in every page for capture;
+  it can draw the highlight and report the picked element. The overlay view cannot be used for this:
+  while visible it takes every click inside its bounds.
+- **Privacy.** A question about an element is the member's own AI context (invariant 1) and stays
+  private. Select mode does not exist on blocklisted pages or in private windows (invariant 2).
+- **Unknown: comments teammates can see on a third-party page.** That needs the page to be shared and
+  a locator that still finds the element after the page changes. How well that holds is not known.
+- **Unknown: canvas apps.** Google Docs, Sheets and Slides draw to a canvas and have no elements to
+  pick. A dragged rectangle, or picking from the exported text, are the candidates.
+
+## 4. Study Apple's design engineering and derive a design system
+
+Asked by the founder on 2026-12-02: "later, not now". Not scheduled.
+
+A team of agents goes deep on how Apple designs and engineers interfaces and turns what it finds into
+a design system for Tiger. Gather as many sources as can be found. One agent must collect material
+from X with a real browser; the founder's own machine may be used for that, and if a local session is
+needed the founder will start it from a prompt handed to him.
+
+Notes for when it starts:
+
+- **X needs a signed-in browser**, which the cloud container does not have. Either the founder's Mac
+  is attached to the session, or he runs a local session from the prompt below.
+- **Label every finding by where it comes from.** Apple publishes guidelines and talks, not its
+  internal specifications. Much of what circulates is reverse-engineered by outsiders; a measured
+  value from Apple's own documentation and a guess in a post are not the same kind of evidence.
+- **Output.** Principles first (type scale, spacing, materials, motion and its timing, hit targets,
+  how density changes with input device), then tokens and component rules that revise
+  `design/final/tokens.css` and `design/final/DESIGN.md`. It feeds the document-first shell design.
+- **To check before using anything:** the licence of Apple's fonts and symbols for an app that also
+  ships on Windows; and that the result is a system derived from principles, not a copy of Apple's look.
+- **Draft prompt for the local session** (to be finalised when the study starts): "Using the browser
+  signed in to my X account, collect posts and threads about Apple's design engineering: interface
+  craft, motion and spring parameters, materials, typography, layout, prototyping practice. Prefer
+  people who worked on Apple's design or UI engineering teams and say so, and threads that include
+  numbers, code or recordings. For each: URL, author, date, the author's stated relation to Apple, the
+  claim in one or two sentences, any numbers quoted exactly, and links it cites. Follow cited links
+  one level. Do not post, like, follow or message. Save everything as one Markdown file and stop."
+
+## 5. Open items from the build
 
 Contract (`packages/shared`):
 - `Space.seal`: the seal is the first character of the name today and cannot be edited.

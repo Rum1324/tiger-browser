@@ -190,3 +190,10 @@ Recorded by Claude Code from the founder's answers. **[decided]** unless marked 
   across the desktop (download, file into a learned folder, open in an editor, say it is ready), fast
   and cheaply. The example and a proposed mechanism are in `docs/BACKLOG.md` section 2.
 
+### 2026-12-02
+- **Tiger is paused until the founder says to resume.** Another project of his has priority. The
+  resume that was scheduled for Dec 3 is switched off.
+- Two backlog items from the founder, neither scheduled: select mode (point at any element, on any
+  page or document, and ask) and a study of Apple's design engineering leading to a design system.
+  `docs/BACKLOG.md` sections 3 and 4.
+
